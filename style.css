@@ -7,90 +7,263 @@
   padding: 0;
 }
 
-html { scroll-padding-top: 70px; } 
+html {
+  scroll-padding-top: 80px;
+}
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   background-color: var(--bg-color, #f8f9fa);
   color: var(--text-color, #333333);
-  background-size: 60px 60px;
-  background-position: 0 0, 30px 30px;
-  padding-bottom: 60px;
+  padding-bottom: 64px;
+  line-height: 1.6;
 }
 
 .container {
-  max-width: 1000px;
-  margin: 40px auto 0;
-  padding: 0 20px;
+  max-width: 780px;
+  margin: 24px auto 0;
+  padding: 0 18px;
 }
 
 /* ==========================================
-   2. 導覽列與區塊標題 (Navbar & Section)
+   2. 頂部 App 風格導覽列 (Navbar)
    ========================================== */
 .navbar {
   position: sticky;
   top: 0;
   z-index: 100;
-  padding: 15px 20px;
+  padding: 12px 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
   background-color: var(--nav-bg, #ffffff);
   border-bottom: 1px solid var(--nav-border, #e0e0e0);
-  box-shadow: 0 2px 8px var(--shadow-color, rgba(0, 0, 0, 0.05));
+  box-shadow: 0 2px 10px var(--shadow-color, rgba(0, 0, 0, 0.08));
 }
 
-.navbar .logo {
-  font-size: 18px;
-  font-weight: bold;
-  letter-spacing: 1.5px;
-  color: var(--nav-logo-color, #333333);
-}
-
-.nav-links a {
+.nav-circle-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   text-decoration: none;
-  margin-left: 15px;
-  font-size: 14px;
-  font-weight: bold;
+  font-size: 18px;
+  background-color: var(--icon-bg, #f0f0f0);
+  border: 1px solid var(--card-border, #e0e0e0);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-circle-btn:hover {
+  transform: scale(1.06);
+  border-color: var(--primary-color, #5a5acc);
+}
+
+.nav-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  background-color: var(--card-bg, #ffffff);
+  border: 2px solid var(--primary-color, #5a5acc);
+  box-shadow: 0 4px 10px var(--shadow-color, rgba(0, 0, 0, 0.15));
+}
+
+.nav-right-links {
+  display: flex;
+  gap: 8px;
+}
+
+.nav-pill-link {
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
   color: var(--nav-link-color, #666666);
-  transition: color 0.2s;
-  cursor: pointer;
+  background-color: var(--icon-bg, rgba(255, 255, 255, 0.08));
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
 }
 
-.nav-links a:hover {
+.nav-pill-link:hover {
   color: var(--primary-color, #5a5acc);
-}
-
-.section-title {
-  text-align: center;
-  font-size: 24px;
-  margin-bottom: 25px;
-  position: relative;
-  color: var(--title-color, #333333);
-}
-
-.section-title::after {
-  content: '';
-  display: block;
-  width: 60px;
-  height: 3px;
-  margin: 8px auto 0;
-  border-radius: 2px;
-  background-color: var(--primary-color, #5a5acc);
+  border-color: var(--primary-color, #5a5acc);
 }
 
 /* ==========================================
-   3. 卡片結構與網格 (Cards & Grid)
+   3. 頁面主標題區（左側色條風格）
    ========================================== */
-.change-color {
-  background: none;
-  border: 0;
-  text-align: center;
-  color: var(--primary-color, #5a5acc);
-  margin-bottom: 20px;
+.page-hero-header {
+  border-left: 5px solid var(--primary-color, #5a5acc);
+  padding-left: 16px;
+  margin-bottom: 18px;
 }
 
-.total-card,
+.hero-title {
+  font-size: clamp(26px, 5vw, 34px);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--title-color, #333333);
+  line-height: 1.25;
+}
+
+.hero-subtitle {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--muted-text, #888888);
+}
+
+/* ==========================================
+   4. 核心儀表板（大數字卡片 + 三格快捷列）
+   ========================================== */
+.dashboard-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.hero-balance-card {
+  padding: 22px;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--card-border, #e0e0e0);
+  border-radius: 18px;
+  box-shadow: 0 6px 20px var(--shadow-color, rgba(0, 0, 0, 0.08));
+}
+
+.hero-balance-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.hero-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--card-title-color, #333333);
+}
+
+.hero-badge-group {
+  display: flex;
+  gap: 6px;
+}
+
+.status-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.status-pill.primary {
+  background-color: var(--badge-always-bg, #e3f2fd);
+  color: var(--badge-always-text, #1976d2);
+}
+
+.status-pill.gold {
+  background-color: var(--badge-bg, #f0f0f0);
+  color: var(--badge-text, #333333);
+}
+
+.hero-balance-main {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 8px 0 18px;
+}
+
+.coin-balance-lg {
+  font-size: clamp(40px, 9vw, 56px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--coin-color, #5a5acc);
+  letter-spacing: 0.02em;
+}
+
+.coin-unit {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--muted-text, #888888);
+}
+
+.hero-balance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 三格快捷管理列 */
+.quick-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.quick-card {
+  padding: 16px 14px;
+  background: var(--card-bg, #ffffff);
+  border: 1px solid var(--card-border, #e0e0e0);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px var(--shadow-color, rgba(0, 0, 0, 0.06));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.quick-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--card-title-color, #333333);
+}
+
+.quick-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-full {
+  width: 100%;
+  margin: 0 !important;
+  text-align: center;
+}
+
+/* ==========================================
+   5. 區塊標題與卡片網格 (Section & Cards)
+   ========================================== */
+.content-section {
+  margin-bottom: 42px;
+}
+
+.section-heading-row {
+  margin-bottom: 16px;
+}
+
+.section-title {
+  text-align: left;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--title-color, #333333);
+  padding-left: 12px;
+  border-left: 4px solid var(--primary-color, #5a5acc);
+}
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
 .game-card {
   position: relative;
   width: 100%;
@@ -100,24 +273,15 @@ body {
   justify-content: space-between;
   background: var(--card-bg, #ffffff);
   border: 1px solid var(--card-border, #e0e0e0);
-  border-radius: 12px;
-  box-shadow: 0 4px 12px var(--shadow-color, rgba(0, 0, 0, 0.05));
+  border-radius: 16px;
+  box-shadow: 0 4px 14px var(--shadow-color, rgba(0, 0, 0, 0.06));
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 20px;
-  margin-bottom: 50px;
-  padding: 10px;
-  border-radius: 12px;
-}
-
 .game-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-4px);
   border-color: var(--card-border-hover, #5a5acc);
-  box-shadow: 0 8px 16px var(--shadow-color-hover, rgba(0, 0, 0, 0.1));
+  box-shadow: 0 8px 20px var(--shadow-color-hover, rgba(0, 0, 0, 0.14));
 }
 
 .card-header {
@@ -127,28 +291,29 @@ body {
 }
 
 .card-icon {
-  font-size: 24px;
+  font-size: 22px;
   margin-right: 12px;
   width: 44px;
   height: 44px;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: 12px;
   background-color: var(--icon-bg, #f0f0f0);
 }
 
 .card-title {
   font-size: 16px;
-  font-weight: bold;
+  font-weight: 700;
   color: var(--card-title-color, #333333);
   overflow-wrap: anywhere;
 }
 
 .card-desc {
   font-size: 13px;
-  line-height: 1.5;
-  margin-bottom: 15px;
+  line-height: 1.6;
+  margin-bottom: 16px;
   color: var(--card-desc-color, #666666);
   overflow-wrap: anywhere;
 }
@@ -162,23 +327,23 @@ body {
 }
 
 /* ==========================================
-   4. 標籤與按鈕 (Badges & Buttons)
+   6. 標籤與膠囊按鈕 (Badges & Buttons)
    ========================================== */
 .pts-badge {
   font-size: 13px;
-  font-weight: bold;
-  padding: 4px 8px;
-  border-radius: 20px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
   background-color: var(--badge-bg, #f0f0f0);
   color: var(--badge-text, #333333);
 }
 
 .type-badge {
   font-size: 11px;
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
   margin-left: 6px;
-  font-weight: normal;
+  font-weight: 700;
 }
 
 .badge-always {
@@ -191,30 +356,34 @@ body {
   color: var(--badge-once-text, #f57c00);
 }
 
-/* 按鈕共用設定 */
 button {
   border: none;
   outline: none;
   font-family: inherit;
 }
 
-.btn-redeem, .btn-reload, .btn-history, .btn-danger, .btn-submit, .btn-clear {
-  padding: 6px 16px;
-  border-radius: 6px;
+.btn-redeem,
+.btn-reload,
+.btn-history,
+.btn-danger,
+.btn-submit,
+.btn-clear {
+  padding: 8px 16px;
+  border-radius: 999px;
   font-size: 12px;
-  font-weight: bold;
+  font-weight: 700;
   cursor: pointer;
-  transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
-  margin-right: 5px;
-  margin-top: 5px;
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.15s;
 }
 
-.btn-history, .btn-submit {
+.btn-history,
+.btn-submit {
   background-color: var(--btn-primary-bg, #5a5acc);
   color: var(--btn-primary-text, #ffffff);
 }
 
-.btn-history:hover, .btn-submit:hover {
+.btn-history:hover,
+.btn-submit:hover {
   background-color: var(--btn-primary-hover, #4848b8);
 }
 
@@ -245,9 +414,18 @@ button {
   background-color: var(--btn-danger-hover, #d32f2f);
 }
 
+.btn-clear {
+  background-color: var(--btn-clear-bg, #e0e0e0);
+  color: var(--btn-clear-text, #333333);
+}
+
+.btn-clear:hover {
+  background-color: var(--btn-clear-hover, #cfcfcf);
+  color: var(--btn-clear-hover-text, #333333);
+}
 
 /* ==========================================
-   5. 刪除模式與按鈕 (Delete Mode)
+   7. 刪除模式與按鈕 (Delete Mode)
    ========================================== */
 .btn-toggle-delete.active-delete-mode {
   animation: pulse-delete 1.5s infinite;
@@ -265,8 +443,8 @@ button {
   right: -8px;
   border: none;
   border-radius: 50%;
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   font-weight: bold;
   cursor: pointer;
   display: none;
@@ -280,7 +458,7 @@ button {
 }
 
 /* ==========================================
-   6. 彈出視窗與表單 (Modal & Forms)
+   8. 彈出視窗與表單 (Modal & Forms)
    ========================================== */
 .modal-overlay {
   position: fixed;
@@ -292,41 +470,43 @@ button {
   justify-content: center;
   align-items: center;
   z-index: 1000;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
 }
 
 .modal-content {
   width: 90%;
   max-width: 500px;
   max-height: 85vh;
-  border-radius: 12px;
-  padding: 20px;
+  border-radius: 18px;
+  padding: 22px;
   display: flex;
   flex-direction: column;
   background-color: var(--modal-bg, #ffffff);
   color: var(--modal-text-color, var(--text-color, #333333));
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--card-border, #e0e0e0);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding-bottom: 10px;
-  margin-bottom: 15px;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
   border-bottom: 1px solid var(--card-divider, #f0f0f0);
 }
 
 .modal-title {
   font-size: 18px;
-  font-weight: bold;
+  font-weight: 700;
   color: var(--history-title, #333333);
 }
 
 .close-btn {
   background: none;
   border: none;
-  font-size: 20px;
+  font-size: 22px;
   cursor: pointer;
   color: var(--modal-text-color, var(--text-color, #666666));
 }
@@ -335,13 +515,12 @@ button {
   line-height: 1.6;
   overflow-y: auto;
   flex: 1;
-  margin-bottom: 15px;
+  margin-bottom: 16px;
 }
 
-.help-warning{
+.help-warning {
   color: var(--warning-text, #d32f2f);
 }
-
 
 .form-group {
   margin-bottom: 12px;
@@ -350,16 +529,16 @@ button {
 .form-group label {
   display: block;
   font-size: 13px;
-  font-weight: bold;
-  margin-bottom: 4px;
+  font-weight: 700;
+  margin-bottom: 5px;
 }
 
-.form-group input, 
-.form-group select, 
+.form-group input,
+.form-group select,
 .form-group textarea {
   width: 100%;
-  padding: 8px;
-  border-radius: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
   font-size: 14px;
   border: 1px solid var(--card-border, #ccc);
   background-color: var(--input-bg, #ffffff);
@@ -376,28 +555,38 @@ button {
   display: flex;
   gap: 10px;
   justify-content: space-between;
-  padding: 8px 0;
+  padding: 10px 0;
   font-size: 13px;
   border-bottom: 1px dashed var(--card-divider, #eee);
   overflow-wrap: anywhere;
-  color: var(--history-text, #eee);
+  color: var(--history-text, #333);
 }
 
 .history-empty {
   text-align: center;
   margin-top: 20px;
-  color: var(--history-text, #888);
+  color: var(--muted-text, #888);
 }
 
 .history-balance {
   font-size: 11px;
-  color: var(--history-text, #666);
+  color: var(--muted-text, #666);
 }
 
-/* 取代原本三條寫死顏色的規則 */
-.history-item .time  { font-size: 11px; color: var(--history-time, #888); }
-.history-item .plus  { color: var(--history-plus, #2e7d32); font-weight: bold; }
-.history-item .minus { color: var(--history-minus, #c62828); font-weight: bold; }
+.history-item .time {
+  font-size: 11px;
+  color: var(--history-time, #888);
+}
+
+.history-item .plus {
+  color: var(--history-plus, #2e7d32);
+  font-weight: bold;
+}
+
+.history-item .minus {
+  color: var(--history-minus, #c62828);
+  font-weight: bold;
+}
 
 .modal-footer {
   display: flex;
@@ -405,82 +594,80 @@ button {
   gap: 10px;
 }
 
-.btn-clear {
-  background-color: var(--btn-clear-bg, #e0e0e0);
-  color: var(--btn-clear-text, #333333);
-}
-
-.btn-clear:hover {
-  background-color: var(--btn-clear-hover, #cfcfcf);
-  color: var(--btn-clear-hover-text, #333333);
-}
-
 /* ==========================================
-   7.主題切換器 (Theme Picker)
+   9. 主題切換器 (Theme Picker)
    ========================================== */
 .theme-picker {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 10px;
-  margin: 15px 0;
+  margin: 0 0 18px;
 }
 
 .theme-picker-title {
-  font-size: 13px;
-  color: var(--text-color, #666);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted-text, #666);
 }
 
 .theme-options {
   display: flex;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
-/* 正方形按鈕基礎樣式 */
 .theme-btn {
   width: 22px;
   height: 22px;
-  border-radius: 4px; /* 若要正圓形可改 50% */
+  border-radius: 50%;
   border: 2px solid transparent;
   cursor: pointer;
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
-  outline: none;
 }
 
 .theme-btn:hover {
   transform: scale(1.15);
 }
 
-/* 當前選中的色塊加上外框 */
 .theme-btn.active {
   border-color: var(--theme-active-border, #333333);
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.25);
 }
 
-/* 各色塊的色彩展示 */
 .theme-btn.theme-purple { background-color: #5a5acc; }
 .theme-btn.theme-red    { background-color: #e53935; }
 .theme-btn.theme-orange { background-color: #fb8c00; }
 .theme-btn.theme-green  { background-color: #43a047; }
 .theme-btn.theme-blue   { background-color: #1e88e5; }
 .theme-btn.theme-brown  { background-color: #6d4c41; }
-.theme-btn.theme-dark   { background-color: #37474f; }
+.theme-btn.theme-dark   { background-color: #383c3c; border: 1px solid #000; }
+.theme-btn.theme-greendark { background-color: #3d5a48; }
+.theme-btn.theme-bluedark { background-color: #1C305C; }
 
 /* ==========================================
-   9. 其他細節CSS
-   ========================================== */
-   .coin-balance{
-    font-size: 20px;
-    color: var(--coin-color, #5a5acc);
-   }
-
-/* ==========================================
-   8. 響應式佈局 (Responsive)
+   10. 響應式佈局 (Responsive)
    ========================================== */
 @media (max-width: 600px) {
-  .navbar .logo {
-    font-size: 15px;
+  .quick-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
+
+  .quick-card {
+    padding: 12px 8px;
+  }
+
+  .quick-card-title {
+    font-size: 12px;
+  }
+
+  .quick-card .btn-history,
+  .quick-card .btn-clear {
+    padding: 6px 6px;
+    font-size: 11px;
+  }
+
   .card-grid {
     grid-template-columns: 1fr;
   }

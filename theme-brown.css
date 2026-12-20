@@ -3,14 +3,14 @@
   --bg-color: #524748;
   --text-color: #9e9478;
   --title-color: #9e9478;
-  --muted-text: #007b43;          /* 次要文字（時間、餘額、空狀態） */
+  --muted-text: #8f8667;          /* 次要文字（時間、餘額、空狀態） */
   --coin-color: #8f8667;
 
   /* 導覽列 */
   --nav-bg: #726250;
   --nav-border: #a59564;
   --nav-logo-color: #ffffff;
-  --nav-link-color: #cbb994;
+  --nav-link-color: #524748;
   --primary-color: #9e9478;
 
   /* 卡片與容器 */

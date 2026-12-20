@@ -2,7 +2,7 @@
 <html lang="zh-TW">
 <head>
   <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#5a5acc">
+  <meta name="theme-color" content="#0f1417">
   <link rel="apple-touch-icon" href="icon-192.png">
   <meta name="apple-mobile-web-app-title" content="冒險生活指南">
   <meta name="mobile-web-app-capable" content="yes">
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="style.css">
   <link id="theme-style" rel="stylesheet" href="theme-purple.css">
 
-  <!-- 在畫面繪製前先套用已儲存的主題，避免重新整理時閃一下紫色 -->
+  <!-- 在畫面繪製前先套用已儲存的主題，避免重新整理時閃一下 -->
   <script>
     (function () {
       try {
@@ -28,95 +28,108 @@
 </head>
 <body>
 
-  <!-- 導覽列 -->
+  <!-- 頂部 App 風格導覽列 -->
   <nav class="navbar">
-    <div class="logo">⚔️ 冒險生活指南</div>
-    <div class="nav-links">
-      <a href="#help" onclick="toggleHelpModal(true); return false;">使用說明</a>
-      <a href="#tasks">每日任務</a>
-      <a href="#shop">獎勵商城</a>
+    <a href="#help" class="nav-circle-btn" onclick="toggleHelpModal(true); return false;" title="使用說明">📖</a>
+    <div class="nav-center">
+      <div class="nav-avatar">⚔️</div>
+    </div>
+    <div class="nav-right-links">
+      <a href="#tasks" class="nav-pill-link">任務</a>
+      <a href="#shop" class="nav-pill-link">商城</a>
     </div>
   </nav>
 
   <div class="container">
 
-    <!-- 統計列表區塊 -->
-    <section id="total">
+    <!-- 頁面主標題區（左側色條風格） -->
+    <header class="page-hero-header">
+      <h1 class="hero-title">冒險生活指南</h1>
+      <p class="hero-subtitle">完成每日任務累積金幣，兌換屬於自己的獎勵。</p>
+    </header>
+
     <!-- 色彩切換選單 -->
     <div class="theme-picker">
-      <span class="theme-picker-title">切換主題色：</span>
+      <span class="theme-picker-title">主題色</span>
       <div class="theme-options">
-        <!-- data-theme 裡面填入對應的主題 CSS 檔名 -->
         <button type="button" class="theme-btn theme-purple active" data-theme="theme-purple.css" title="預設紫"></button>
         <button type="button" class="theme-btn theme-red" data-theme="theme-red.css" title="紅色"></button>
         <button type="button" class="theme-btn theme-orange" data-theme="theme-orange.css" title="橙色"></button>
         <button type="button" class="theme-btn theme-green" data-theme="theme-green.css" title="綠色"></button>
         <button type="button" class="theme-btn theme-blue" data-theme="theme-blue.css" title="藍色"></button>
         <button type="button" class="theme-btn theme-brown" data-theme="theme-brown.css" title="咖啡色"></button>
-        <button type="button" class="theme-btn theme-dark" data-theme="theme-dark.css" title="黑灰色"></button>
+        <button type="button" class="theme-btn theme-dark" data-theme="theme-dark.css" title="黑灰"></button>
+        <button type="button" class="theme-btn theme-greendark" data-theme="theme-greendark.css" title="深綠"></button>
+        <button type="button" class="theme-btn theme-bluedark" data-theme="theme-bluedark.css" title="深藍"></button>
       </div>
     </div>
 
+    <!-- 核心儀表板區塊 -->
+    <section id="total" class="dashboard-section">
 
+      <!-- 1. 金幣總覽大卡片（參考附圖大數字視覺） -->
+      <div class="hero-balance-card">
+        <div class="hero-balance-top">
+          <span class="hero-label">目前累計金幣</span>
+          <div class="hero-badge-group">
+            <span class="status-pill primary">進行中</span>
+            <span class="status-pill gold">Coin</span>
+          </div>
+        </div>
+        <div class="hero-balance-main">
+          <span id="coin-balance" class="coin-balance-lg">0</span>
+          <span class="coin-unit">枚</span>
+        </div>
+        <div class="hero-balance-actions">
+          <button class="btn-history" onclick="toggleHistoryModal(true)">📜 歷史記錄</button>
+          <button class="btn-history btn-danger" onclick="correctCoins()">✎ 修正金額</button>
+        </div>
+      </div>
 
-      <div class="card-grid">
-
-        <div class="total-card">
-          <div>
-            <div class="card-header">
-              <div class="card-title">目前累計金幣：<span id="coin-balance" class="coin-balance">0</span> Coin</div>
-            </div>
-            <button class="btn-history" onclick="toggleHistoryModal(true)">歷史記錄</button>
-            <button class="btn-history btn-danger" onclick="correctCoins()">修正金額</button>
+      <!-- 2. 三欄快捷操作小卡（參考附圖三格統計列） -->
+      <div class="quick-stats-grid">
+        <div class="quick-card">
+          <div class="quick-card-title">任務管理</div>
+          <div class="quick-card-actions">
+            <button class="btn-history btn-full" onclick="openAddTaskModal()">＋ 新增任務</button>
+            <button class="btn-history btn-danger btn-toggle-delete btn-full" id="btn-delete-tasks" data-type="tasks" onclick="toggleDeleteMode('tasks', event)">刪除任務</button>
           </div>
         </div>
 
-        <div class="total-card">
-          <div>
-            <div class="card-header">
-              <div class="card-title">任務項目</div>
-            </div>
-            <button class="btn-history" onclick="openAddTaskModal()">新增任務卡</button>
-            <button class="btn-history btn-danger btn-toggle-delete" id="btn-delete-tasks" data-type="tasks" onclick="toggleDeleteMode('tasks', event)">刪除任務卡</button>
+        <div class="quick-card">
+          <div class="quick-card-title">獎勵管理</div>
+          <div class="quick-card-actions">
+            <button class="btn-history btn-full" onclick="openAddRewardModal()">＋ 新增獎勵</button>
+            <button class="btn-history btn-danger btn-toggle-delete btn-full" id="btn-delete-shop" data-type="shop" onclick="toggleDeleteMode('shop', event)">刪除獎勵</button>
           </div>
         </div>
 
-        <div class="total-card">
-          <div>
-            <div class="card-header">
-              <div class="card-title">獎勵項目</div>
-            </div>
-            <button class="btn-history" onclick="openAddRewardModal()">新增獎勵卡</button>
-            <button class="btn-history btn-danger btn-toggle-delete" id="btn-delete-shop" data-type="shop" onclick="toggleDeleteMode('shop', event)">刪除獎勵卡</button>
-          </div>
-        </div>
-      <div class="total-card">
-          <div>
-            <div class="card-header">
-              <div class="card-title">資料備份</div>
-            </div>
-            <button class="btn-history" onclick="exportBackup()">匯出備份</button>
-            <button class="btn-history" onclick="openImportPicker()">匯入備份</button>
-            <!-- 隱藏的選檔欄位，由「匯入備份」按鈕觸發 -->
+        <div class="quick-card">
+          <div class="quick-card-title">資料備份</div>
+          <div class="quick-card-actions">
+            <button class="btn-history btn-full" onclick="exportBackup()">匯出備份</button>
+            <button class="btn-clear btn-full" onclick="openImportPicker()">匯入備份</button>
             <input type="file" id="import-file-input" accept=".json,application/json" hidden onchange="importBackup(this)">
           </div>
         </div>
       </div>
     </section>
 
-    <br/><br/>
-
     <!-- 任務列表區塊 -->
-    <section id="tasks">
-      <h2 class="section-title">獲得金幣任務</h2>
+    <section id="tasks" class="content-section">
+      <div class="section-heading-row">
+        <h2 class="section-title">📍 獲得金幣任務</h2>
+      </div>
       <div class="card-grid" id="tasks-container">
         <!-- 任務卡片動態渲染於此 -->
       </div>
     </section>
 
     <!-- 獎勵兌換區塊 -->
-    <section id="shop">
-      <h2 class="section-title">獎勵兌換商城</h2>
+    <section id="shop" class="content-section">
+      <div class="section-heading-row">
+        <h2 class="section-title">🎁 獎勵兌換商城</h2>
+      </div>
       <div class="card-grid" id="rewards-container">
         <!-- 獎勵卡片動態渲染於此 -->
       </div>
@@ -171,7 +184,6 @@
           不要太過於討價還價，因為AI被盧久了就會順從你的渴望，那就沒意義了。<br>
           <br>
           ©Ed Brawley<br>
-          
         </p>
       </div>
       <div class="modal-footer">
@@ -218,8 +230,8 @@
       </div>
     </div>
   </div>
-<!-- 外部引用 JS 檔 -->
+
+  <!-- 外部引用 JS 檔 -->
   <script src="app.js"></script>
-  
 </body>
 </html>

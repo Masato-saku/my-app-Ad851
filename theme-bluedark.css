@@ -1,0 +1,86 @@
+/* ==========================================================================
+   【冒險生活指南】深海藍黑風格色彩定義檔 (Deep Sea Blue Theme)
+   參考附圖：深邃海藍底色、深青藍卡片、水藍青綠與溫潤暖金雙主色
+   ========================================================================== */
+
+:root {
+  /* 1. 基礎頁面背景與主文字 */
+  --bg-color: #0c1f29;             /* 頁面主背景：極深海藍黑 (附圖底色) */
+  --text-color: #e6eff2;           /* 主要文字：柔和冷白 */
+  --title-color: #e6eff2;          /* 區塊與頁面主標題文字 */
+  --muted-text: #7e98a6;           /* 次要文字：霧面灰藍 (時間、小備註、說明) */
+  --coin-color: #d7b77b;           /* 金幣數字/核心高亮：溫潤暖金 (附圖「寫給媽媽」) */
+
+  /* 2. 頂部導覽列 (Navbar) */
+  --nav-bg: #0F2350;               /* 導覽列背景：深青藍 */
+  --nav-border: #16303d;           /* 導覽列底線 border */
+  --nav-logo-color: #e6eff2;       /* Logo 文字 */
+  --nav-link-color: #8faab8;       /* 導覽連結預設色 */
+  --primary-color: #4c6cb3;        /* 主要品牌強調色：群青色 */
+
+  /* 3. 卡片、面板與容器 (Cards & Surface) */
+  --card-bg: #112630;              /* 卡片背景：深海青藍卡片面 (附圖卡片主色) */
+  --card-border: #1c3947;          /* 卡片邊框：微亮灰藍邊線 */
+  --card-border-hover: #4c6cb3;    /* 卡片懸停邊框：水藍青綠 */
+  --card-title-color: #e6eff2;     /* 卡片標題色 */
+  --card-desc-color: #9cb4c2;      /* 卡片描述文字 */
+  --card-divider: #193442;         /* 卡片內部虛線/分界線 */
+  --icon-bg: #15303d;              /* 圖示與 Emoji 底色背景 */
+
+  /* 4. 陰影 (Shadows) */
+  --shadow-color: rgba(0, 0, 0, 0.4);             /* 卡片基礎陰影 */
+  --shadow-color-hover: rgba(54, 214, 195, 0.14); /* 懸停發光感：微透水藍青綠 */
+
+  /* 5. 標籤與徽章 (Badges & Tags) */
+  --badge-bg: rgba(215, 183, 123, 0.16);       /* 點數/金幣膠囊底色：透光暖金 */
+  --badge-text: #d7b77b;                       /* 點數文字：暖金 */
+  --badge-always-bg: rgba(54, 214, 195, 0.16); /* 「常態」標籤：透光青綠 (附圖「今天」樣式) */
+  --badge-always-text: #89c3eb;                /* 「常態」文字：勿忘草色 */
+  --badge-once-bg: rgba(215, 183, 123, 0.18);  /* 「單次」標籤：透光暖金 */
+  --badge-once-text: #d7b77b;                  /* 「單次」文字：暖金 */
+
+  /* 6. 按鈕樣式 (Buttons) */
+  /* 主按鈕 / 確認 / 歷史紀錄 */
+  --btn-primary-bg: #4c6cb3;                 /* 群青色按鈕 (附圖「結束回合」) */
+  --btn-primary-hover: #6487D9;              /* 懸停明亮水藍 */
+  --btn-primary-text: #06211e;               /* 深青黑文字：高對比清晰可讀 */
+
+  /* 次要按鈕 / 常規操作 */
+  --btn-secondary-bg: #1c3947;               /* 深海青藍按鈕 */
+  --btn-secondary-text: #e6eff2;             /* 淺色文字 */
+
+  /* 完成任務 / 獲得金幣 */
+  --btn-reload-bg: #4c6cb3;                  /* 完成任務：群青 */
+  --btn-reload-hover: #6487D9;
+
+  /* 兌換獎勵 / 商城購買 */
+  --btn-redeem-bg: #d7b77b;                  /* 兌換獎勵：溫潤暖金 */
+  --btn-redeem-hover: #e5ca93;
+
+  /* 清空歷史 / 取消 */
+  --btn-clear-bg: #16303d;
+  --btn-clear-hover: #214557;
+  --btn-clear-text: #8faab8;
+  --btn-clear-hover-text: #e6eff2;
+
+  /* 刪除 / 危險操作 */
+  --btn-danger-bg: #c94a59;                  /* 柔和緋紅 (對應附圖血量圓標) */
+  --btn-danger-hover: #e05c6b;
+  --btn-danger-text: #ffffff;
+
+  /* 7. 彈出視窗與輸入表單 (Modals & Inputs) */
+  --modal-bg: #0f222b;                       /* Modal 彈窗底色：深海青藍 */
+  --modal-text-color: #e6eff2;               /* 彈窗文字 */
+  --input-bg: #071218;                       /* 輸入框底色：極深海藍黑 */
+
+  /* 8. 歷史紀錄專用 */
+  --history-title: #4c6cb3;                  /* 歷史紀錄標題：水藍青綠 */
+  --history-text: #e6eff2;                   /* 紀錄項目文字 */
+  --history-time: #7e98a6;                   /* 歷史紀錄時間戳 */
+  --history-plus: #4c6cb3;                   /* 金幣增加 (+)：水藍青綠 */
+  --history-minus: #e05c6b;                  /* 金幣減少 (-)：紅 */
+
+  /* 9. 其他細節與提示 */
+  --theme-active-border: #4c6cb3;            /* 主題切換按鈕啟動外框 */
+  --warning-text: #d7b77b;                   /* 警示與提示文字：暖金 */
+}

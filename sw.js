@@ -1,8 +1,9 @@
-const CACHE = 'lifecoin-v1';
+const CACHE = 'lifecoin-v2';
 const ASSETS = [
   './', './index.html', './style.css', './app.js', './manifest.json',
   './theme-purple.css', './theme-red.css', './theme-orange.css',
   './theme-green.css', './theme-blue.css', './theme-brown.css', './theme-dark.css',
+  './theme-greendark.css','./theme-bluedark.css',
   './icon-192.png', './icon-512.png'
 ];
 
