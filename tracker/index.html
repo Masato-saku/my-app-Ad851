@@ -11,6 +11,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
   <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☑️</text></svg>">
+  <meta name="theme-color" content="#F9F9FB">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="習慣打卡">
 
   <script>
     tailwind.config = {
@@ -313,7 +318,7 @@
           <div class="text-xs font-bold text-gray-500" id="habitFormTitle">＋ 新增習慣</div>
           <input type="hidden" id="habitEditId" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <input type="text" id="habitName" required placeholder="習慣名稱（例：線條練習）" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-pink/40 bg-white" />
+            <input type="text" id="habitName" required placeholder="習慣名稱（例：閱讀）" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-pink/40 bg-white" />
             <select id="habitCategory" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-pink/40 bg-white">
               <option value="daily">每日基本習慣</option>
               <option value="weekly">每週彈性安排</option>
@@ -413,7 +418,7 @@
 
   <script>
     // =========================================================================
-    // 1. 常數、SVG 徽章與預設資料（依文件.docx 初始化）
+    // 1. 常數、SVG 徽章與預設資料（範例內容）
     // =========================================================================
     const STORAGE_KEY = 'habit_tracker_2027_data_v1';
 
@@ -450,8 +455,8 @@
         habits: [
           {
             id: 'h_line',
-            name: '線條練習',
-            desc: '每日 30 分鐘｜手感、控制、穩定度',
+            name: '喝水',
+            desc: '每日 8 杯｜隨手記一筆',
             category: 'daily',
             target: 7,
             color: '#2EC4B6',
@@ -459,8 +464,8 @@
           },
           {
             id: 'h_portfolio',
-            name: '作品集製作',
-            desc: '每日 30 分鐘｜整理插圖、修圖、排版',
+            name: '整理房間',
+            desc: '每日 10 分鐘｜桌面、衣物歸位',
             category: 'daily',
             target: 7,
             color: '#2AB7CA',
@@ -468,8 +473,8 @@
           },
           {
             id: 'h_reading',
-            name: '國文閱讀',
-            desc: '理想 30 分鐘｜低標每天兩頁',
+            name: '閱讀',
+            desc: '理想 20 分鐘｜低標翻兩頁',
             category: 'daily',
             target: 7,
             color: '#FF7B3B',
@@ -477,8 +482,8 @@
           },
           {
             id: 'h_course',
-            name: '線上課程',
-            desc: '每週 3～4 次｜Figma UI 課等',
+            name: '語言學習',
+            desc: '每週 3～4 次｜單字或聽力',
             category: 'weekly',
             target: 3,
             color: '#5B85D9',
@@ -487,7 +492,7 @@
           {
             id: 'h_exercise',
             name: '運動',
-            desc: '每週 2～3 次｜保持體力與專注',
+            desc: '每週 2～3 次｜散步、伸展都算',
             category: 'weekly',
             target: 2,
             color: '#FF6B8B',
@@ -495,8 +500,8 @@
           },
           {
             id: 'h_review',
-            name: '專案規劃／檢視',
-            desc: '每週 1 次｜檢視進度與方向',
+            name: '每週回顧',
+            desc: '每週 1 次｜看看哪裡順、哪裡卡',
             category: 'weekly',
             target: 1,
             color: '#9B7EDE',
@@ -504,8 +509,8 @@
           },
           {
             id: 'h_create',
-            name: '自由創作',
-            desc: '有餘裕就安排｜原創靈感',
+            name: '興趣時間',
+            desc: '有餘裕就安排｜做喜歡的事',
             category: 'weekly',
             target: 1,
             color: '#F4B942',
@@ -516,19 +521,19 @@
         records: {},
         // 2027 階段性目標狀態: 'todo' | 'doing' | 'done'
         stages: [
-          { id: 's1', title: '整理既有插圖作品集', note: '第一階段｜線條、國文、線上課', status: 'doing' },
-          { id: 's2', title: '貓咪咖啡館 UI', note: '第二階段｜完成第一個遊戲 UI 專案', status: 'todo' },
-          { id: 's3', title: '冒險者公會 UI', note: '第三階段｜補充不同題材設計能力', status: 'todo' },
-          { id: 's4', title: 'LINE → Notion', note: '第四階段｜個人程式工具', status: 'todo' },
-          { id: 's5', title: '書櫃管理工具＋專業網站', note: '第五階段｜EdBrawley 專業網站', status: 'todo' },
-          { id: 's6', title: '創作網站規劃', note: '第六階段｜城外三十里原創作品', status: 'todo' },
+          { id: 's1', title: '養成晨間習慣', note: '第一階段｜固定起床時間', status: 'doing' },
+          { id: 's2', title: '讀完三本書', note: '第二階段｜類型不限', status: 'todo' },
+          { id: 's3', title: '完成一門課程', note: '第三階段｜做筆記', status: 'todo' },
+          { id: 's4', title: '整理照片相簿', note: '第四階段｜刪重複、分類', status: 'todo' },
+          { id: 's5', title: '安排一趟小旅行', note: '第五階段｜一日或半日', status: 'todo' },
+          { id: 's6', title: '年度回顧', note: '第六階段｜寫下收穫', status: 'todo' },
         ],
         // 線上課程清單
         courses: [
-          { id: 'c1', title: 'Figma UI 設計課', note: '完成剩餘課程，整理可用的設計方法', done: false },
-          { id: 'c2', title: '自主健身百科', note: '建立自己的訓練計畫', done: false },
-          { id: 'c3', title: 'MBTI 全方位應用', note: '完成學習，不需要延伸', done: false },
-          { id: 'c4', title: '銷售文案', note: '建立文案與未來網站推廣概念', done: false },
+          { id: 'c1', title: '日文入門', note: '每週兩個單元', done: false },
+          { id: 'c2', title: '基礎料理課', note: '學三道家常菜', done: false },
+          { id: 'c3', title: '攝影基礎', note: '構圖與光線', done: false },
+          { id: 'c4', title: '理財入門', note: '認識記帳與預算', done: false },
         ]
       };
     }
@@ -1535,6 +1540,9 @@
 
     // 初始化渲染
     renderAll();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
   </script>
 </body>
 </html>
