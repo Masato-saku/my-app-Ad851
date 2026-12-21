@@ -13,6 +13,7 @@ const MAPS_LABEL='Google Maps';            // 此欄位的連結會顯示成按�
 const TEMPLATE=[
  {label:'日期',rows:1,hint:'YYYY(民國)/MM/DD'},
  {label:MAPS_LABEL,rows:2,hint:'直接貼上連結，多地點就每行貼一個，會自動變成按鈕'},
+ {label:'資訊',rows:4,hint:'開放時間／公休日\n門票\n交通方式\n注意事項'},
  {label:'出發前的精神狀態',rows:4,hint:'或稱：今日背景音、為什麼想去\n• 概念：在出發前，記錄下自己現在的心情（例如：抽離、稍微迷茫、或單純想吹風）。也可以為這趟行程挑選一張專輯或一個 Podcast 節目作為這趟路的「背景音樂」，用聽覺來定調這段時空。'},
  {label:'感官採集：視覺與聽覺',rows:4,hint:'影片或照片記錄\n• 概念：把自己當成一個冷靜的觀察者。在行程中，刻意去留意並記錄一個「畫面」或「聲音」。\n• 例子：「午後三點，打在磨石子地板上的特定光影角度」、「巷弄裡遠處傳來的傳統攤販叫賣聲」。'},
  {label:'這次最有感的瞬間',rows:3,hint:'寫下這次最有感的瞬間'},
@@ -30,6 +31,12 @@ const $=id=>document.getElementById(id);
 let state={tags:[...DEFAULT_TAGS],cards:[]},filter='all',editing=null,locked=false;
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+
+// TAG 名稱長度上限：全形字算 1、半形字母／數字算 0.5，最多 4（全形 4 字，或英數 8 個）
+const TAG_MAX=4;
+const TAG_TOO_LONG='TAG 名稱太長：最多 4 個全形字（或 8 個英數字）';
+const tagWidth=s=>[...s].reduce((w,ch)=>w+(ch.charCodeAt(0)<=0xFF?0.5:1),0);
+
 const templateFor=label=>TEMPLATE.find(t=>t.label===label);
 
 /* ============================================================
@@ -98,13 +105,21 @@ try{
    ============================================================ */
 function render(){renderTags();renderCards()}
 
+// 一顆 TAG 按鈕：名稱（太長會被 … 省略）＋數量（永遠顯示）
+function makePill(name,count,active){
+ const b=make('button','tag-pill'+(active?' active':''));
+ b.title=name;
+ b.append(make('span','tn',name),make('span','tc','('+count+')'));
+ return b;
+}
+
 function renderTags(){
  const root=$('tagFilters');root.replaceChildren();
- const all=make('button','tag-pill'+(filter==='all'?' active':''),'全部 ('+state.cards.length+')');
+ const all=makePill('全部',state.cards.length,filter==='all');
  all.type='button';all.onclick=()=>{filter='all';render()};root.append(all);
  state.tags.forEach(t=>{
   const count=state.cards.filter(c=>c.tags.includes(t)).length;
-  const b=make('button','tag-pill'+(filter===t?' active':''),t+' ('+count+')');
+  const b=makePill(t,count,filter===t);
   b.type='button';b.onclick=()=>{filter=t;render()};root.append(b);
  });
  $('tagCount').textContent='· '+state.tags.length+' 個分類';
@@ -121,6 +136,7 @@ function renderTagManager(){
   rename.onclick=()=>{
    const name=prompt('重新命名 TAG：',t);if(name===null)return;
    const next=name.trim();if(!next||next===t)return;
+   if(tagWidth(next)>TAG_MAX){alert(TAG_TOO_LONG);return} 
    if(state.tags.includes(next)){alert('TAG 名稱已存在');return}
    state.tags=state.tags.map(x=>x===t?next:x);
    state.cards.forEach(c=>c.tags=c.tags.map(x=>x===t?next:x));
@@ -248,9 +264,13 @@ function openEditor(id=null){
  $('dialogTitle').textContent=c?'編輯旅記':'新增旅記';
  $('cardTitle').value=c?.title||'';
 
- // 先放卡片原有欄位，再補上模板中還沒有的欄位（舊卡片也能補填新欄位）
+ // 保留卡片原有欄位，模板中還沒有的欄位插在它前一個模板欄位後面（舊卡片也能補填新欄位）
  const secs=(c?c.sections:[]).map(s=>({...s}));
- TEMPLATE.forEach(t=>{if(!secs.some(s=>s.label===t.label))secs.push({label:t.label,body:''})});
+ TEMPLATE.forEach((t,i)=>{
+  if(secs.some(s=>s.label===t.label))return;
+  const prev=i?secs.findIndex(s=>s.label===TEMPLATE[i-1].label):-1;
+  secs.splice(prev+1,0,{label:t.label,body:''});
+ });
 
  const sroot=$('editSections');sroot.replaceChildren();
  secs.forEach((s,i)=>{
@@ -293,6 +313,7 @@ document.addEventListener('pointerdown',e=>{const panel=$('tagManager');if(!pane
 
 function addTag(){
  const name=$('newTag').value.trim();if(!name)return;
+ if(tagWidth(name)>TAG_MAX){alert(TAG_TOO_LONG);return}
  if(state.tags.includes(name)){alert('TAG 已存在');return}
  state.tags.push(name);$('newTag').value='';save();render();
 }

@@ -291,19 +291,24 @@
     }
 
     .tags {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
       gap: 9px;
       margin-top: 14px;
     }
 
     .tag-pill {
-      padding: 5px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 5px 10px;
       border: 1px solid var(--pill-line);
       border-radius: 20px;
       background: var(--pill-bg);
       color: var(--ink);
       font-size: 13px;
+      letter-spacing: .02em;
       transition: all .3s ease;
     }
 
@@ -316,6 +321,20 @@
       border-color: var(--pill-on-bg);
       background: var(--pill-on-bg);
       color: var(--pill-on-ink);
+    }
+
+    /* 名稱太長時用 … 省略；數量永遠完整顯示 */
+    .tag-pill .tn {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .tag-pill .tc {
+      flex: none;
+      font-size: 11px;
+      opacity: .7;
     }
 
     .tag-manager {
@@ -691,7 +710,7 @@
           <button id="closeTagManager" class="secondary" type="button">✕ 關閉</button>
         </div>
         <div class="tag-manage-row">
-          <input id="newTag" placeholder="新增 TAG 名稱" maxlength="40">
+          <input id="newTag" placeholder="新增 TAG 名稱（最多 4 字）" maxlength="8">
           <button id="createTag" class="primary" type="button">新增</button>
         </div>
         <div id="tagManageList" class="tag-manage-list"></div>
