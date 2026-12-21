@@ -34,7 +34,7 @@ body {
   z-index: 100;
   padding: 12px 18px;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;/* 原本是 space-between，改成 flex-end 就會整排靠右 */
   align-items: center;
   background-color: var(--nav-bg, #ffffff);
   border-bottom: 1px solid var(--nav-border, #e0e0e0);

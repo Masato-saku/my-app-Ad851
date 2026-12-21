@@ -5,21 +5,21 @@
 
 :root {
   /* 1. 基礎頁面背景與主文字 */
-  --bg-color: #0c1f29;             /* 頁面主背景：極深海藍黑 (附圖底色) */
+  --bg-color: #1F2A42;             /* 頁面主背景：極深海藍黑 (附圖底色) */
   --text-color: #e6eff2;           /* 主要文字：柔和冷白 */
   --title-color: #e6eff2;          /* 區塊與頁面主標題文字 */
   --muted-text: #7e98a6;           /* 次要文字：霧面灰藍 (時間、小備註、說明) */
   --coin-color: #d7b77b;           /* 金幣數字/核心高亮：溫潤暖金 (附圖「寫給媽媽」) */
 
   /* 2. 頂部導覽列 (Navbar) */
-  --nav-bg: #0F2350;               /* 導覽列背景：深青藍 */
+  --nav-bg: #112030;               /* 導覽列背景：深青藍 */
   --nav-border: #16303d;           /* 導覽列底線 border */
   --nav-logo-color: #e6eff2;       /* Logo 文字 */
   --nav-link-color: #8faab8;       /* 導覽連結預設色 */
   --primary-color: #4c6cb3;        /* 主要品牌強調色：群青色 */
 
   /* 3. 卡片、面板與容器 (Cards & Surface) */
-  --card-bg: #112630;              /* 卡片背景：深海青藍卡片面 (附圖卡片主色) */
+  --card-bg: #112030;              /* 卡片背景：深海青藍卡片面 (附圖卡片主色) */
   --card-border: #1c3947;          /* 卡片邊框：微亮灰藍邊線 */
   --card-border-hover: #4c6cb3;    /* 卡片懸停邊框：水藍青綠 */
   --card-title-color: #e6eff2;     /* 卡片標題色 */
