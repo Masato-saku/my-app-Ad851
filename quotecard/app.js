@@ -4,6 +4,11 @@ let state={tags:[],cards:[]},filter='all',editing=null,locked=false;
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
 
+// TAG 名稱長度上限：全形字算 1、半形字母／數字算 0.5，最多 4（全形 4 字，或英數 8 個）
+const TAG_MAX=4;
+const TAG_TOO_LONG='TAG 名稱太長：最多 4 個全形字（或 8 個英數字）';
+const tagWidth=s=>[...s].reduce((w,ch)=>w+(ch.charCodeAt(0)<=0xFF?0.5:1),0);
+
 function normalize(raw){
  if(!raw||!Array.isArray(raw.cards)||!Array.isArray(raw.tags))throw Error('備份格式不正確');
  const tags=[];
@@ -35,13 +40,22 @@ try{
 }
 
 function render(){renderTags();renderCards()}
+
+// 一顆 TAG 按鈕：名稱（太長會被 … 省略）＋數量（永遠顯示）
+function makePill(name,count,active){
+ const b=make('button','tag-pill'+(active?' active':''));
+ b.title=name;
+ b.append(make('span','tn',name),make('span','tc','('+count+')'));
+ return b;
+}
+
 function renderTags(){
  const root=$('tagFilters');root.replaceChildren();
- const all=make('button','tag-pill'+(filter==='all'?' active':''),'全部 ('+state.cards.length+')');
+ const all=makePill('全部',state.cards.length,filter==='all');
  all.onclick=()=>{filter='all';render()};root.append(all);
  state.tags.forEach(t=>{
   const count=state.cards.filter(c=>c.tags.includes(t)).length;
-  const b=make('button','tag-pill'+(filter===t?' active':''),t+' ('+count+')');
+  const b=makePill(t,count,filter===t);
   b.onclick=()=>{filter=t;render()};root.append(b);
  });
  $('tagCount').textContent='· '+state.tags.length+' 個分類';renderTagManager();
@@ -54,6 +68,7 @@ function renderTagManager(){
   rename.onclick=()=>{
    const name=prompt('重新命名 TAG：',t);if(name===null)return;
    const next=name.trim();if(!next||next===t)return;
+   if(tagWidth(next)>TAG_MAX){alert(TAG_TOO_LONG);return}  
    if(state.tags.includes(next)){alert('TAG 名稱已存在');return}
    state.tags=state.tags.map(x=>x===t?next:x);
    state.cards.forEach(c=>c.tags=c.tags.map(x=>x===t?next:x));
@@ -173,6 +188,7 @@ document.addEventListener('pointerdown',e=>{const panel=$('tagManager');if(!pane
 
 function addTag(){
  const name=$('newTag').value.trim();if(!name)return;
+ if(tagWidth(name)>TAG_MAX){alert(TAG_TOO_LONG);return} 
  if(state.tags.includes(name)){alert('TAG 已存在');return}
  state.tags.push(name);$('newTag').value='';save();render();
 }
