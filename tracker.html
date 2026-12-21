@@ -1,0 +1,1539 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habit Tracker 習慣打卡手帳</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 手寫體 + 圓潤繁體中文 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Dancing+Script:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              pink: '#FF5A79',
+              pinkLight: '#FFE8EE',
+              bg: '#F9F9FB',
+              mint: '#2EC4B6',
+              sky: '#2AB7CA',
+              orange: '#FF7B3B',
+              indigo: '#5B85D9',
+              purple: '#9B7EDE',
+              amber: '#F4B942',
+              cream: '#FFF7E0',
+              red: '#E63946',
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'system-ui', 'sans-serif'],
+            script: ['"Dancing Script"', 'cursive'],
+            hand: ['"Caveat"', 'cursive'],
+          },
+          boxShadow: {
+            card: '0 10px 30px -5px rgba(20, 20, 43, 0.05), 0 4px 12px -2px rgba(20, 20, 43, 0.03)',
+            pink: '0 4px 14px 0 rgba(255, 90, 121, 0.3)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #F7F8FA;
+      color: #333645;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 選中日期的直立柔白膠囊陰影 */
+    .selected-day-pill {
+      background: #FFFFFF;
+      box-shadow: 0 8px 20px -4px rgba(20, 20, 43, 0.08), 0 2px 6px -1px rgba(20, 20, 43, 0.04);
+    }
+
+    /* 打卡方塊點擊彈跳動畫 */
+    @keyframes popIn {
+      0% { transform: scale(0.75); }
+      60% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+    .pop-in {
+      animation: popIn 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* 隱藏原生捲軸但保留捲動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 柔順的 Modal 背景 */
+    .modal-backdrop {
+      background-color: rgba(30, 32, 48, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    /* 手繪斜線圓圈休息日 */
+    .rest-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 9999px;
+      border: 2.2px solid #DFE2E8;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .rest-circle::after {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 2.2px;
+      background-color: #DFE2E8;
+      transform: rotate(-45deg);
+      border-radius: 2px;
+    }
+    .rest-circle:hover {
+      border-color: #C4C9D4;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14">
+
+  <!-- 主容器 -->
+  <div class="max-w-3xl mx-auto px-3 sm:px-6 pt-5 sm:pt-7">
+
+    <!-- 頂部導覽列 -->
+    <header class="flex items-center justify-between gap-2 mb-5 px-1">
+      <!-- 左側報表切換標籤 -->
+      <nav class="flex items-center gap-5 sm:gap-7" aria-label="報表切換">
+        <button data-view="week" class="nav-tab relative pb-2 text-base sm:text-lg font-bold transition-colors text-[#2B2D3C]">
+          周報表
+          <span class="tab-indicator absolute left-1/2 -translate-x-1/2 bottom-0 w-9 h-1 rounded-full bg-brand-pink transition-all"></span>
+        </button>
+        <button data-view="month" class="nav-tab relative pb-2 text-base sm:text-lg font-medium transition-colors text-gray-400 hover:text-gray-600">
+          月報表
+          <span class="tab-indicator absolute left-1/2 -translate-x-1/2 bottom-0 w-0 h-1 rounded-full bg-brand-pink transition-all"></span>
+        </button>
+        <button data-view="year" class="nav-tab relative pb-2 text-base sm:text-lg font-medium transition-colors text-gray-400 hover:text-gray-600">
+          年報表
+          <span class="tab-indicator absolute left-1/2 -translate-x-1/2 bottom-0 w-0 h-1 rounded-full bg-brand-pink transition-all"></span>
+        </button>
+      </nav>
+
+      <!-- 右側功能按鈕 -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <button id="btnManageHabits" class="px-3.5 sm:px-5 py-1.5 sm:py-2 rounded-full bg-brand-pink text-white text-xs sm:text-sm font-bold shadow-pink hover:brightness-105 active:scale-95 transition flex items-center gap-1.5">
+          <span>選擇</span>
+        </button>
+        <button id="btnBackup" title="匯出 / 匯入備份" class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-brand-pink text-white shadow-pink hover:brightness-105 active:scale-95 transition flex items-center justify-center">
+          <!-- 上傳/匯出圖示 -->
+          <svg class="w-4 h-4 sm:w-[18px] sm:h-[18px]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12l-4 4m4-4l4 4" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 主白卡片 -->
+    <main class="bg-white rounded-[28px] shadow-card px-3.5 sm:px-7 pt-6 pb-7 sm:pt-7 sm:pb-9 border border-gray-100/80">
+
+      <!-- 新版日期選擇器（附圖 3 風格） -->
+      <div class="mb-6">
+        <!-- 上排：< Month Year > -->
+        <div class="flex items-center justify-between px-1 sm:px-3 mb-4">
+          <button id="btnPrev" title="上一期" class="w-9 h-9 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex items-center justify-center active:scale-90 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+          </button>
+
+          <div class="flex items-center gap-2.5">
+            <div class="relative inline-flex items-center">
+              <button id="dateDisplayBtn" title="點擊自由選擇日期" class="text-[20px] sm:text-[22px] font-bold text-[#2B2D3C] tracking-tight hover:text-brand-pink transition cursor-pointer">
+                December 2026
+              </button>
+              <input type="date" id="hiddenDatePicker" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer" aria-label="選擇日期" />
+            </div>
+            <button id="btnToday" class="hidden px-2.5 py-0.5 rounded-full bg-gray-100 hover:bg-brand-pinkLight hover:text-brand-pink text-gray-500 text-[11px] font-medium transition active:scale-95">
+              回到今天
+            </button>
+          </div>
+
+          <button id="btnNext" title="下一期" class="w-9 h-9 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex items-center justify-center active:scale-90 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </button>
+        </div>
+
+        <!-- 下排：Mo ~ Su 七日橫向條 -->
+        <div id="weekStrip" class="grid grid-cols-7 gap-1 sm:gap-2 px-0 sm:px-2"></div>
+      </div>
+
+      <!-- 動態報表內容容器 -->
+      <div id="reportContainer" class="w-full"></div>
+
+    </main>
+
+    <!-- 底部 4 大統計指標（獨立呈現於主卡片下方，呼應附圖） -->
+    <section id="statsSection" class="grid grid-cols-2 sm:grid-cols-4 gap-y-5 gap-x-2 mt-7 px-2 text-center">
+      <div>
+        <div class="flex items-baseline justify-center gap-0.5 leading-none">
+          <span id="statRate" class="text-[40px] sm:text-[46px] font-extrabold text-brand-red tabular-nums tracking-tight">0</span>
+          <span class="text-lg font-bold text-gray-400">%</span>
+        </div>
+        <div class="text-sm font-medium text-gray-400 mt-1.5">打卡率</div>
+      </div>
+      <div>
+        <div class="flex items-baseline justify-center gap-1 leading-none">
+          <span id="statPerfect" class="text-[40px] sm:text-[46px] font-extrabold text-brand-sky tabular-nums tracking-tight">0</span>
+          <span class="text-base font-medium text-gray-400">天</span>
+        </div>
+        <div class="text-sm font-medium text-gray-400 mt-1.5">完美打卡</div>
+      </div>
+      <div>
+        <div class="flex items-baseline justify-center leading-none">
+          <span id="statTotal" class="text-[40px] sm:text-[46px] font-extrabold text-brand-mint tabular-nums tracking-tight">0</span>
+        </div>
+        <div class="text-sm font-medium text-gray-400 mt-1.5">總完成數</div>
+      </div>
+      <div>
+        <div class="flex items-baseline justify-center gap-1 leading-none">
+          <span id="statStreak" class="text-[40px] sm:text-[46px] font-extrabold text-brand-orange tabular-nums tracking-tight">0</span>
+          <span class="text-base font-medium text-gray-400">天</span>
+        </div>
+        <div class="text-sm font-medium text-gray-400 mt-1.5">最高連續</div>
+      </div>
+    </section>
+
+    <!-- 2027 專案進度參考（可折疊卡片） -->
+    <section class="mt-9 bg-white rounded-[24px] shadow-card border border-gray-100/80 overflow-hidden">
+      <button id="toggleRoadmapBtn" class="w-full px-5 sm:px-7 py-4 flex items-center justify-between text-left hover:bg-gray-50/60 transition">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-xl bg-brand-pinkLight text-brand-pink flex items-center justify-center text-sm font-bold">📌</span>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-[#2B2D3C]">2027 專案進度參考</h2>
+            <p class="text-xs text-gray-400">階段性目標與線上課程清單（點擊可切換狀態並儲存）</p>
+          </div>
+        </div>
+        <svg id="roadmapChevron" class="w-5 h-5 text-gray-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+        </svg>
+      </button>
+
+      <div id="roadmapContent" class="hidden px-5 sm:px-7 pb-6 pt-1 border-t border-gray-100">
+        <!-- 階段性目標 -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold tracking-wider text-gray-400 uppercase">階段性目標</h3>
+            <button id="btnAddStage" class="px-2.5 py-1 rounded-full bg-brand-pinkLight text-brand-pink hover:brightness-95 text-[11px] font-bold transition active:scale-95">
+              ＋ 新增
+            </button>
+          </div>
+          <div id="stagesList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- 線上課程清單 -->
+        <div class="mt-6">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-xs font-bold tracking-wider text-gray-400 uppercase">線上課程（每月消耗一門）</h3>
+            <button id="btnAddCourse" class="px-2.5 py-1 rounded-full bg-[#E6F7F5] text-brand-sky hover:brightness-95 text-[11px] font-bold transition active:scale-95">
+              ＋ 新增
+            </button>
+          </div>
+          <div id="coursesList" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-gray-400 mt-7">
+      資料自動儲存於瀏覽器本機（localStorage）· 建議定期匯出備份檔
+    </footer>
+  </div>
+
+  <!-- ========== Modal: 新增 / 編輯 階段性目標或線上課程 ========== -->
+  <div id="roadmapModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-[24px] shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h3 id="roadmapModalTitle" class="text-base font-bold text-[#2B2D3C]">新增階段性目標</h3>
+        <button data-close="roadmapModal" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-400 flex items-center justify-center text-xl">&times;</button>
+      </div>
+      <form id="roadmapForm" class="p-6 space-y-4">
+        <input type="hidden" id="roadmapType" />
+        <input type="hidden" id="roadmapEditId" />
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1.5">標題</label>
+          <input type="text" id="roadmapTitleInput" required placeholder="請輸入標題" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-pink/40 bg-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-500 mb-1.5">副標題 / 說明</label>
+          <input type="text" id="roadmapNoteInput" placeholder="請輸入說明內容" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-pink/40 bg-white" />
+        </div>
+        <div id="roadmapStatusWrap">
+          <label class="block text-xs font-bold text-gray-500 mb-1.5">狀態</label>
+          <select id="roadmapStatusInput" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-pink/40 bg-white">
+            <option value="todo">待辦</option>
+            <option value="doing">進行中</option>
+            <option value="done">已完成</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close="roadmapModal" class="px-4 py-2 rounded-full bg-gray-100 text-gray-600 text-xs font-bold hover:bg-gray-200 transition">取消</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-brand-pink text-white text-xs font-bold shadow-pink hover:brightness-105 transition">儲存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========== Modal: 管理習慣 ========== -->
+  <div id="manageModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-[24px] shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-[#2B2D3C]">管理習慣項目</h3>
+        <button data-close="manageModal" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-400 flex items-center justify-center text-xl">&times;</button>
+      </div>
+      <div class="p-5 overflow-y-auto flex-1 space-y-5">
+        <!-- 現有習慣清單 -->
+        <div id="manageHabitList" class="space-y-2"></div>
+
+        <!-- 新增 / 編輯表單 -->
+        <form id="habitForm" class="bg-gray-50 rounded-2xl p-4 space-y-3 border border-gray-100">
+          <div class="text-xs font-bold text-gray-500" id="habitFormTitle">＋ 新增習慣</div>
+          <input type="hidden" id="habitEditId" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input type="text" id="habitName" required placeholder="習慣名稱（例：線條練習）" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-pink/40 bg-white" />
+            <select id="habitCategory" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-pink/40 bg-white">
+              <option value="daily">每日基本習慣</option>
+              <option value="weekly">每週彈性安排</option>
+            </select>
+          </div>
+          <input type="text" id="habitDesc" placeholder="簡短說明（例：每日 30 分鐘｜手感、穩定度）" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-brand-pink/40 bg-white" />
+          <div class="grid grid-cols-3 gap-2.5 items-center">
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">每週目標(次)</label>
+              <input type="number" id="habitTarget" min="1" max="7" value="7" class="w-full px-3 py-1.5 rounded-xl border border-gray-200 text-sm bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">圖示(Emoji)</label>
+              <input type="text" id="habitIcon" value="✨" maxlength="2" class="w-full px-3 py-1.5 rounded-xl border border-gray-200 text-sm text-center bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] text-gray-400 mb-1">代表色</label>
+              <input type="color" id="habitColor" value="#2EC4B6" class="w-full h-9 p-0.5 rounded-xl border border-gray-200 bg-white cursor-pointer" />
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-1">
+            <button type="button" id="btnCancelEdit" class="hidden px-3.5 py-1.5 rounded-full text-xs font-medium text-gray-500 hover:bg-gray-200/70">取消編輯</button>
+            <button type="submit" class="px-4 py-1.5 rounded-full bg-brand-pink text-white text-xs font-bold shadow-sm hover:brightness-105">儲存習慣</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Modal: 匯出 / 匯入備份 ========== -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-[24px] shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-[#2B2D3C]">資料備份與還原</h3>
+        <button data-close="backupModal" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-400 flex items-center justify-center text-xl">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <p class="text-sm text-gray-500 leading-relaxed">
+          所有打卡紀錄、習慣設定、2027 階段目標與課程進度都只保存在您的瀏覽器中。定期匯出備份檔可以避免清除快取時資料遺失。
+        </p>
+
+        <!-- 匯出按鈕 -->
+        <button id="btnExportJson" class="w-full py-3 rounded-2xl bg-brand-pink text-white font-bold text-sm shadow-pink hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+          </svg>
+          匯出備份檔 (.json)
+        </button>
+
+        <!-- 匯入按鈕 -->
+        <label class="w-full py-3 rounded-2xl bg-gray-100 hover:bg-gray-200/80 text-[#2B2D3C] font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5-5 5M12 3v12"/>
+          </svg>
+          匯入備份檔還原
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+        </label>
+
+        <div class="pt-2 border-t border-gray-100 text-center">
+          <button id="btnResetDemo" class="text-xs text-gray-400 hover:text-brand-red transition">恢復預設資料（會清空現有紀錄）</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== Modal: 月報表單日補打卡 ========== -->
+  <div id="dayModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-[24px] shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h3 id="dayModalTitle" class="text-base font-bold text-[#2B2D3C]">2026-12-21</h3>
+          <p class="text-xs text-gray-400">點擊項目快速補打卡</p>
+        </div>
+        <button data-close="dayModal" class="w-8 h-8 rounded-full hover:bg-gray-100 text-gray-400 flex items-center justify-center text-xl">&times;</button>
+      </div>
+      <div id="dayModalList" class="p-4 space-y-2 max-h-[65vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Toast 提示訊息 -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+    <div class="px-5 py-2.5 rounded-full bg-[#2B2D3C] text-white text-sm font-medium shadow-lg flex items-center gap-2">
+      <span id="toastText">已儲存</span>
+    </div>
+  </div>
+
+  <!-- 確認對話框（替代 confirm） -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-[110] modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-white rounded-[22px] shadow-2xl w-full max-w-xs p-5 text-center space-y-4">
+      <p id="confirmMessage" class="text-sm font-medium text-[#2B2D3C] leading-relaxed"></p>
+      <div class="flex gap-2.5">
+        <button id="confirmCancel" class="flex-1 py-2 rounded-full bg-gray-100 text-gray-600 text-xs font-bold hover:bg-gray-200 transition">取消</button>
+        <button id="confirmOk" class="flex-1 py-2 rounded-full bg-brand-red text-white text-xs font-bold hover:brightness-105 transition">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. 常數、SVG 徽章與預設資料（依文件.docx 初始化）
+    // =========================================================================
+    const STORAGE_KEY = 'habit_tracker_2027_data_v1';
+
+    // 附圖同款：藍色按讚 + 粉紅緞帶 PERFECT 徽章 SVG
+    const PERFECT_BADGE_SVG = `
+      <svg class="w-8 h-8 sm:w-9 sm:h-9 mx-auto pop-in" viewBox="0 0 48 48" fill="none" aria-label="PERFECT">
+        <!-- 藍色鋸齒圓章 -->
+        <path d="M24 3l4 3 5-1 2 4.5 4.8 1.6-.4 5 3.6 3.5-2.8 4.2 1.2 4.9-4.5 2.4-.9 5-5 .2-3 4-4.7-1.9-4.7 1.9-3-4-5-.2-.9-5-4.5-2.4 1.2-4.9-2.8-4.2 3.6-3.5-.4-5 4.8-1.6L15 5l5 1 4-3z" fill="#6BB8FF"/>
+        <circle cx="24" cy="22" r="12" fill="#8CCBFF"/>
+        <!-- 白色大拇指讚 -->
+        <path d="M18.5 23.5v-5.5h2.2v5.5h-2.2zm3.4 0v-5.2l2.4-4.1c.5-.8 1.7-.4 1.7.5v2.6h3c.9 0 1.5.8 1.3 1.7l-.8 3.6c-.2.6-.7 1-1.3 1h-6.3z" fill="#FFFFFF"/>
+        <!-- 粉紅緞帶 -->
+        <path d="M10 28.5h28l-2.2 4.2L38 37H10l2.2-4.3L10 28.5z" fill="#FF6B9D"/>
+        <text x="24" y="34.3" text-anchor="middle" fill="#FFFFFF" font-size="6.4" font-weight="900" font-family="system-ui, sans-serif" letter-spacing="0.4">PERFECT</text>
+      </svg>
+    `;
+
+    // 附圖同款：金色星星紅緞帶獎章 SVG
+    const GOLD_MEDAL_SVG = `
+      <svg class="w-7 h-7 sm:w-8 sm:h-8 mx-auto pop-in" viewBox="0 0 40 40" fill="none" aria-label="完美打卡">
+        <!-- 雙紅緞帶尾巴 -->
+        <path d="M14 25l-4 11 5.5-2 2.5 3.5 3.5-10.5L14 25z" fill="#FF6B5B"/>
+        <path d="M26 25l4 11-5.5-2-2.5 3.5-3.5-10.5L26 25z" fill="#F25444"/>
+        <!-- 金色鋸齒外圈 -->
+        <path d="M20 4l2.8 2.1 3.5-.6 1.4 3.2 3.3 1.1-.2 3.5 2.5 2.4-1.9 2.9.8 3.4-3.1 1.7-.6 3.5-3.5.2-2.1 2.8-3.3-1.3-3.3 1.3-2.1-2.8-3.5-.2-.6-3.5-3.1-1.7.8-3.4-1.9-2.9 2.5-2.4-.2-3.5 3.3-1.1 1.4-3.2 3.5.6L20 4z" fill="#FFD15C"/>
+        <circle cx="20" cy="17" r="9.5" fill="#FFE082"/>
+        <!-- 白色星星 -->
+        <path d="M20 10.8l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6L20 10.8z" fill="#FFFFFF"/>
+      </svg>
+    `;
+
+    function getDefaultData() {
+      return {
+        habits: [
+          {
+            id: 'h_line',
+            name: '線條練習',
+            desc: '每日 30 分鐘｜手感、控制、穩定度',
+            category: 'daily',
+            target: 7,
+            color: '#2EC4B6',
+            icon: '✏️'
+          },
+          {
+            id: 'h_portfolio',
+            name: '作品集製作',
+            desc: '每日 30 分鐘｜整理插圖、修圖、排版',
+            category: 'daily',
+            target: 7,
+            color: '#2AB7CA',
+            icon: '🎨'
+          },
+          {
+            id: 'h_reading',
+            name: '國文閱讀',
+            desc: '理想 30 分鐘｜低標每天兩頁',
+            category: 'daily',
+            target: 7,
+            color: '#FF7B3B',
+            icon: '📖'
+          },
+          {
+            id: 'h_course',
+            name: '線上課程',
+            desc: '每週 3～4 次｜Figma UI 課等',
+            category: 'weekly',
+            target: 3,
+            color: '#5B85D9',
+            icon: '💻'
+          },
+          {
+            id: 'h_exercise',
+            name: '運動',
+            desc: '每週 2～3 次｜保持體力與專注',
+            category: 'weekly',
+            target: 2,
+            color: '#FF6B8B',
+            icon: '🏃'
+          },
+          {
+            id: 'h_review',
+            name: '專案規劃／檢視',
+            desc: '每週 1 次｜檢視進度與方向',
+            category: 'weekly',
+            target: 1,
+            color: '#9B7EDE',
+            icon: '🗂️'
+          },
+          {
+            id: 'h_create',
+            name: '自由創作',
+            desc: '有餘裕就安排｜原創靈感',
+            category: 'weekly',
+            target: 1,
+            color: '#F4B942',
+            icon: '✨'
+          }
+        ],
+        // 打卡紀錄: { 'YYYY-MM-DD': { [habitId]: 1 (已完成) | 2 (休息/非目標日) } }
+        records: {},
+        // 2027 階段性目標狀態: 'todo' | 'doing' | 'done'
+        stages: [
+          { id: 's1', title: '整理既有插圖作品集', note: '第一階段｜線條、國文、線上課', status: 'doing' },
+          { id: 's2', title: '貓咪咖啡館 UI', note: '第二階段｜完成第一個遊戲 UI 專案', status: 'todo' },
+          { id: 's3', title: '冒險者公會 UI', note: '第三階段｜補充不同題材設計能力', status: 'todo' },
+          { id: 's4', title: 'LINE → Notion', note: '第四階段｜個人程式工具', status: 'todo' },
+          { id: 's5', title: '書櫃管理工具＋專業網站', note: '第五階段｜EdBrawley 專業網站', status: 'todo' },
+          { id: 's6', title: '創作網站規劃', note: '第六階段｜城外三十里原創作品', status: 'todo' },
+        ],
+        // 線上課程清單
+        courses: [
+          { id: 'c1', title: 'Figma UI 設計課', note: '完成剩餘課程，整理可用的設計方法', done: false },
+          { id: 'c2', title: '自主健身百科', note: '建立自己的訓練計畫', done: false },
+          { id: 'c3', title: 'MBTI 全方位應用', note: '完成學習，不需要延伸', done: false },
+          { id: 'c4', title: '銷售文案', note: '建立文案與未來網站推廣概念', done: false },
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 2. 狀態管理與 localStorage 存取
+    // =========================================================================
+    let appData = loadData();
+    let currentView = 'week'; // 'week' | 'month' | 'year'
+    let anchorDate = new Date(); // 當前檢視的基準日期
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const def = getDefaultData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(def));
+          return def;
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed.habits || !parsed.records) {
+          return getDefaultData();
+        }
+        return parsed;
+      } catch (e) {
+        console.error('讀取本機資料失敗:', e);
+        return getDefaultData();
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {
+        showToast('儲存失敗，請檢查瀏覽器空間');
+      }
+    }
+
+    // =========================================================================
+    // 3. 日期工具函式
+    // =========================================================================
+    function formatDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatShortDate(date) {
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${m}.${d}`;
+    }
+
+    // 取得該日期所在週的星期一 ~ 星期日
+    function getWeekDates(date) {
+      const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      const day = d.getDay(); // 0=日, 1=一...
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(d);
+      monday.setDate(d.getDate() + diffToMonday);
+      const list = [];
+      for (let i = 0; i < 7; i++) {
+        const cur = new Date(monday);
+        cur.setDate(monday.getDate() + i);
+        list.push(cur);
+      }
+      return list;
+    }
+
+    function getRecordStatus(dateKey, habitId) {
+      return (appData.records[dateKey] && appData.records[dateKey][habitId]) || 0;
+    }
+
+    function setRecordStatus(dateKey, habitId, status) {
+      if (!appData.records[dateKey]) appData.records[dateKey] = {};
+      if (status === 0) {
+        delete appData.records[dateKey][habitId];
+        if (Object.keys(appData.records[dateKey]).length === 0) {
+          delete appData.records[dateKey];
+        }
+      } else {
+        appData.records[dateKey][habitId] = status;
+      }
+      saveData();
+    }
+
+    // 判斷某日是否「完美打卡」（所有每日基本習慣皆已完成）
+    function isPerfectDay(dateKey) {
+      const dailyHabits = appData.habits.filter(h => h.category === 'daily');
+      if (dailyHabits.length === 0) return false;
+      return dailyHabits.every(h => getRecordStatus(dateKey, h.id) === 1);
+    }
+
+    // 計算歷史最高連續「完美打卡」或「至少完成一項」天數
+    function calculateBestStreak() {
+      const keys = Object.keys(appData.records).sort();
+      if (keys.length === 0) return 0;
+
+      // 只要當天有任何一項習慣完成(status === 1)，即視為有打卡連續
+      const doneDates = keys.filter(k => {
+        const obj = appData.records[k];
+        return Object.values(obj).some(v => v === 1);
+      });
+      if (doneDates.length === 0) return 0;
+
+      let maxStreak = 1;
+      let curStreak = 1;
+      for (let i = 1; i < doneDates.length; i++) {
+        const prev = new Date(doneDates[i - 1] + 'T00:00:00');
+        const curr = new Date(doneDates[i] + 'T00:00:00');
+        const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+        if (diffDays === 1) {
+          curStreak++;
+          if (curStreak > maxStreak) maxStreak = curStreak;
+        } else if (diffDays > 1) {
+          curStreak = 1;
+        }
+      }
+      return maxStreak;
+    }
+
+    // =========================================================================
+    // 4. 介面提示 Toast & 確認視窗
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 2200);
+    }
+
+    function showConfirm(message, onOk) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmMessage').textContent = message;
+      modal.classList.remove('hidden');
+
+      const btnOk = document.getElementById('confirmOk');
+      const btnCancel = document.getElementById('confirmCancel');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        btnOk.onclick = null;
+        btnCancel.onclick = null;
+      };
+      btnOk.onclick = () => { cleanup(); onOk(); };
+      btnCancel.onclick = cleanup;
+    }
+
+    // =========================================================================
+    // 5. 核心渲染邏輯（周 / 月 / 年）
+    // =========================================================================
+    function renderAll() {
+      updateNavTabs();
+      updateDateDisplay();
+
+      if (currentView === 'week') {
+        renderWeekView();
+      } else if (currentView === 'month') {
+        renderMonthView();
+      } else {
+        renderYearView();
+      }
+
+      renderStats();
+      renderRoadmap();
+    }
+
+    function updateNavTabs() {
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const view = btn.dataset.view;
+        const indicator = btn.querySelector('.tab-indicator');
+        if (view === currentView) {
+          btn.classList.add('text-[#2B2D3C]', 'font-bold');
+          btn.classList.remove('text-gray-400', 'font-medium');
+          indicator.classList.remove('w-0');
+          indicator.classList.add('w-9');
+        } else {
+          btn.classList.remove('text-[#2B2D3C]', 'font-bold');
+          btn.classList.add('text-gray-400', 'font-medium');
+          indicator.classList.remove('w-9');
+          indicator.classList.add('w-0');
+        }
+      });
+    }
+
+    function updateDateDisplay() {
+      const display = document.getElementById('dateDisplayBtn');
+      const picker = document.getElementById('hiddenDatePicker');
+      const todayBtn = document.getElementById('btnToday');
+      const monthNames = [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
+      const todayKey = formatDateKey(new Date());
+      const anchorKey = formatDateKey(anchorDate);
+      picker.value = anchorKey;
+
+      // 是否顯示「回到今天」按鈕
+      if (anchorKey !== todayKey) {
+        todayBtn.classList.remove('hidden');
+      } else {
+        todayBtn.classList.add('hidden');
+      }
+
+      if (currentView === 'year') {
+        display.textContent = `${anchorDate.getFullYear()}`;
+      } else {
+        display.textContent = `${monthNames[anchorDate.getMonth()]} ${anchorDate.getFullYear()}`;
+      }
+
+      // 渲染七日橫向日期條（附圖 3 風格）
+      const stripEl = document.getElementById('weekStrip');
+      const weekDates = getWeekDates(anchorDate);
+      const dayAbbrs = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+
+      stripEl.innerHTML = weekDates.map((d, i) => {
+        const key = formatDateKey(d);
+        const isSelected = key === anchorKey;
+        const isToday = key === todayKey;
+
+        return `
+          <button
+            data-select-date="${key}"
+            class="flex flex-col items-center justify-center py-2.5 sm:py-3 rounded-full transition active:scale-95 ${
+              isSelected
+                ? 'selected-day-pill'
+                : 'hover:bg-gray-50'
+            }"
+            title="${key}"
+          >
+            <span class="text-[11px] sm:text-xs font-medium mb-1.5 ${
+              isSelected ? 'text-[#FF6B81] font-bold' : 'text-gray-400'
+            }">${dayAbbrs[i]}</span>
+            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-sm font-bold transition ${
+              isSelected
+                ? 'bg-[#FF6B81] text-white shadow-sm'
+                : isToday
+                  ? 'text-[#FF6B81] bg-brand-pinkLight/60'
+                  : 'text-[#2B2D3C]'
+            }">${d.getDate()}</span>
+          </button>
+        `;
+      }).join('');
+
+      stripEl.querySelectorAll('[data-select-date]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          anchorDate = new Date(btn.dataset.selectDate + 'T00:00:00');
+          renderAll();
+        });
+      });
+    }
+
+    // --- 周報表渲染 ---
+    function renderWeekView() {
+      const container = document.getElementById('reportContainer');
+      const weekDates = getWeekDates(anchorDate);
+      const dayLabels = ['一', '二', '三', '四', '五', '六', '日'];
+      const todayKey = formatDateKey(new Date());
+
+      let html = `
+        <div class="overflow-x-auto no-scrollbar -mx-1 px-1">
+          <table class="w-full min-w-[540px] border-collapse">
+            <thead>
+              <tr>
+                <th class="w-[155px] sm:w-[180px] p-2 border border-gray-100 bg-gray-50/40 rounded-tl-xl"></th>
+                ${weekDates.map((d, i) => {
+                  const key = formatDateKey(d);
+                  const isToday = key === todayKey;
+                  return `
+                    <th class="p-2 border border-gray-100 text-center w-12 sm:w-14" title="${key}">
+                      <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold transition ${isToday ? 'bg-brand-pink text-white shadow-sm' : 'bg-[#FFF5E1] text-[#6B5A45]'}">
+                        ${dayLabels[i]}
+                      </span>
+                    </th>
+                  `;
+                }).join('')}
+                <th class="p-2 border border-gray-100 text-center w-14 text-xs font-medium text-gray-400">達標</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      appData.habits.forEach(habit => {
+        let weekDoneCount = 0;
+        const cells = weekDates.map(d => {
+          const key = formatDateKey(d);
+          const status = getRecordStatus(key, habit.id);
+          if (status === 1) weekDoneCount++;
+
+          let inner = '';
+          if (status === 1) {
+            // 已完成：實心彩色圓角方塊
+            inner = `<span class="inline-block w-[30px] h-[30px] rounded-[9px] shadow-sm pop-in" style="background-color: ${habit.color};"></span>`;
+          } else if (status === 2) {
+            // 休息 / 非目標日：斜線圓圈
+            inner = `<span class="rest-circle"></span>`;
+          } else {
+            // 未打卡：淺灰淡框提示可點
+            inner = `<span class="inline-block w-[30px] h-[30px] rounded-[9px] border-2 border-dashed border-gray-200 hover:border-gray-300 transition"></span>`;
+          }
+
+          return `
+            <td class="p-1.5 border border-gray-100 text-center">
+              <button
+                data-action="toggle-cell"
+                data-date="${key}"
+                data-habit="${habit.id}"
+                class="w-10 h-10 inline-flex items-center justify-center rounded-xl hover:bg-gray-50 active:scale-90 transition cursor-pointer"
+                title="${habit.name}（${key}）點擊切換狀態"
+              >
+                ${inner}
+              </button>
+            </td>
+          `;
+        }).join('');
+
+        const achieved = weekDoneCount >= habit.target;
+        const tagDot = habit.category === 'daily'
+          ? ''
+          : `<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-gray-100 text-gray-400 font-normal">週${habit.target}</span>`;
+
+        html += `
+          <tr class="hover:bg-gray-50/40 transition">
+            <td class="px-3 py-2.5 border border-gray-100" title="${habit.desc || ''}">
+              <div class="flex items-center gap-2">
+                <span class="text-lg shrink-0 select-none">${habit.icon || '✨'}</span>
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-[#2B2D3C] truncate flex items-center">${habit.name}${tagDot}</div>
+                  ${habit.desc ? `<div class="text-[10px] text-gray-400 truncate hidden sm:block">${habit.desc}</div>` : ''}
+                </div>
+              </div>
+            </td>
+            ${cells}
+            <td class="p-1 border border-gray-100 text-center">
+              ${achieved ? PERFECT_BADGE_SVG : `<span class="text-[11px] font-medium text-gray-300">${weekDoneCount}/${habit.target}</span>`}
+            </td>
+          </tr>
+        `;
+      });
+
+      // 完美打卡列（淡米黃底色）
+      html += `
+            <tr class="bg-brand-cream/85">
+              <td class="px-3 py-3 border border-gray-100 text-center">
+                <span class="text-sm font-bold text-[#8B6F47]">完美打卡</span>
+              </td>
+              ${weekDates.map(d => {
+                const key = formatDateKey(d);
+                return `
+                  <td class="p-1.5 border border-gray-100 text-center h-12">
+                    ${isPerfectDay(key) ? GOLD_MEDAL_SVG : ''}
+                  </td>
+                `;
+              }).join('')}
+              <td class="p-1 border border-gray-100"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-4 text-[11px] text-gray-400">
+        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-[4px] bg-brand-mint inline-block"></span> 已完成</span>
+        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full border-2 border-gray-300 inline-block"></span> 休息／非目標日</span>
+        <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-[4px] border border-dashed border-gray-300 inline-block"></span> 未打卡（點擊切換）</span>
+      </div>
+      `;
+
+      container.innerHTML = html;
+
+      // 綁定單元格點擊事件
+      container.querySelectorAll('[data-action="toggle-cell"]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const dateKey = btn.dataset.date;
+          const habitId = btn.dataset.habit;
+          const cur = getRecordStatus(dateKey, habitId);
+          // 循環：0 (未打卡) -> 1 (已完成) -> 2 (休息日) -> 0
+          const next = (cur + 1) % 3;
+          setRecordStatus(dateKey, habitId, next);
+          renderWeekView();
+          renderStats();
+        });
+      });
+    }
+
+    // --- 月報表渲染 ---
+    function renderMonthView() {
+      const container = document.getElementById('reportContainer');
+      const year = anchorDate.getFullYear();
+      const month = anchorDate.getMonth();
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const totalDays = lastDay.getDate();
+      const startOffset = firstDay.getDay() === 0 ? 6 : firstDay.getDay() - 1; // 週一起始
+      const todayKey = formatDateKey(new Date());
+
+      const dayLabels = ['一', '二', '三', '四', '五', '六', '日'];
+      let calendarCells = '';
+
+      for (let i = 0; i < startOffset; i++) {
+        calendarCells += `<div class="h-14 sm:h-16 rounded-2xl bg-gray-50/50"></div>`;
+      }
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dateObj = new Date(year, month, d);
+        const key = formatDateKey(dateObj);
+        const doneCount = appData.habits.filter(h => getRecordStatus(key, h.id) === 1).length;
+        const rate = appData.habits.length ? doneCount / appData.habits.length : 0;
+        const perfect = isPerfectDay(key);
+        const isToday = key === todayKey;
+
+        let bgStyle = 'bg-gray-50 text-gray-500';
+        if (rate > 0 && rate < 0.35) bgStyle = 'bg-[#E6F7F5] text-[#1A7A70]';
+        else if (rate >= 0.35 && rate < 0.7) bgStyle = 'bg-[#A8E6DF] text-[#125C54]';
+        else if (rate >= 0.7) bgStyle = 'bg-brand-mint text-white';
+
+        calendarCells += `
+          <button
+            data-open-day="${key}"
+            class="h-14 sm:h-16 rounded-2xl p-1.5 flex flex-col items-center justify-between transition hover:scale-[1.03] active:scale-95 relative ${bgStyle} ${isToday ? 'ring-2 ring-brand-pink ring-offset-1' : ''}"
+          >
+            <span class="text-xs font-bold">${d}</span>
+            <span class="text-[10px] font-medium opacity-90">${perfect ? '⭐' : (doneCount > 0 ? `${doneCount}項` : '')}</span>
+          </button>
+        `;
+      }
+
+      // 下方各習慣月進度條
+      const habitBars = appData.habits.map(habit => {
+        let done = 0;
+        for (let d = 1; d <= totalDays; d++) {
+          const key = formatDateKey(new Date(year, month, d));
+          if (getRecordStatus(key, habit.id) === 1) done++;
+        }
+        const expected = habit.category === 'daily' ? totalDays : Math.round((habit.target / 7) * totalDays);
+        const pct = Math.min(100, expected > 0 ? Math.round((done / expected) * 100) : 0);
+
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-[#2B2D3C] flex items-center gap-1.5">${habit.icon} ${habit.name}</span>
+              <span class="text-gray-400 font-medium">${done} / ${expected} 天（${pct}%）</span>
+            </div>
+            <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background-color:${habit.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-7 gap-1.5 sm:gap-2 mb-2 text-center">
+          ${dayLabels.map(l => `<div class="text-xs font-bold text-gray-400 py-1">${l}</div>`).join('')}
+        </div>
+        <div class="grid grid-cols-7 gap-1.5 sm:gap-2">
+          ${calendarCells}
+        </div>
+        <div class="mt-6 pt-5 border-t border-gray-100 space-y-3">
+          <div class="text-xs font-bold text-gray-400">本月習慣進度（點擊上方日期可快速補打卡）</div>
+          ${habitBars}
+        </div>
+      `;
+
+      container.querySelectorAll('[data-open-day]').forEach(btn => {
+        btn.addEventListener('click', () => openDayModal(btn.dataset.openDay));
+      });
+    }
+
+    // --- 年報表渲染 ---
+    function renderYearView() {
+      const container = document.getElementById('reportContainer');
+      const year = anchorDate.getFullYear();
+
+      let cards = '';
+      for (let m = 0; m < 12; m++) {
+        const lastDay = new Date(year, m + 1, 0).getDate();
+        let doneTotal = 0;
+        let perfectDays = 0;
+        const dailyHabitsCount = appData.habits.filter(h => h.category === 'daily').length;
+
+        for (let d = 1; d <= lastDay; d++) {
+          const key = formatDateKey(new Date(year, m, d));
+          if (isPerfectDay(key)) perfectDays++;
+          appData.habits.forEach(h => {
+            if (getRecordStatus(key, h.id) === 1) doneTotal++;
+          });
+        }
+
+        const expected = lastDay * Math.max(1, dailyHabitsCount);
+        const rate = Math.min(100, Math.round((doneTotal / expected) * 100));
+
+        cards += `
+          <button
+            data-jump-month="${m}"
+            class="p-4 rounded-2xl border border-gray-100 bg-gray-50/50 hover:bg-brand-pinkLight/40 hover:border-brand-pink/30 transition text-left flex flex-col gap-2 active:scale-95"
+          >
+            <div class="flex items-center justify-between">
+              <span class="text-sm font-bold text-[#2B2D3C]">${m + 1} 月</span>
+              <span class="text-xs font-bold text-brand-pink">${rate}%</span>
+            </div>
+            <div class="w-full h-2 bg-gray-200/70 rounded-full overflow-hidden">
+              <div class="h-full bg-brand-pink rounded-full transition-all" style="width:${rate}%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-gray-400">
+              <span>完成 ${doneTotal} 次</span>
+              <span>⭐ ${perfectDays} 天</span>
+            </div>
+          </button>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          ${cards}
+        </div>
+        <p class="text-center text-xs text-gray-400 mt-4">點擊任意月份卡片即可跳轉至該月報表</p>
+      `;
+
+      container.querySelectorAll('[data-jump-month]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          anchorDate = new Date(year, Number(btn.dataset.jumpMonth), 1);
+          currentView = 'month';
+          renderAll();
+        });
+      });
+    }
+
+    // --- 底部 4 大統計指標 ---
+    function renderStats() {
+      let dates = [];
+      if (currentView === 'week') {
+        dates = getWeekDates(anchorDate);
+      } else if (currentView === 'month') {
+        const y = anchorDate.getFullYear(), m = anchorDate.getMonth();
+        const total = new Date(y, m + 1, 0).getDate();
+        for (let d = 1; d <= total; d++) dates.push(new Date(y, m, d));
+      } else {
+        const y = anchorDate.getFullYear();
+        for (let m = 0; m < 12; m++) {
+          const total = new Date(y, m + 1, 0).getDate();
+          for (let d = 1; d <= total; d++) dates.push(new Date(y, m, d));
+        }
+      }
+
+      let totalDone = 0;
+      let totalPossible = 0;
+      let perfectCount = 0;
+
+      dates.forEach(d => {
+        const key = formatDateKey(d);
+        if (isPerfectDay(key)) perfectCount++;
+        appData.habits.forEach(h => {
+          const s = getRecordStatus(key, h.id);
+          if (s === 1) totalDone++;
+          if (s !== 2) totalPossible++; // 排除休息日
+        });
+      });
+
+      // 為了讓彈性習慣不拉低打卡率，若在周報表計算以「每週目標總和」為分母上限
+      let rate = 0;
+      if (currentView === 'week') {
+        const weekTargetSum = appData.habits.reduce((acc, h) => acc + h.target, 0);
+        rate = weekTargetSum > 0 ? Math.min(100, Math.round((totalDone / weekTargetSum) * 100)) : 0;
+      } else {
+        rate = totalPossible > 0 ? Math.min(100, Math.round((totalDone / totalPossible) * 100)) : 0;
+      }
+
+      document.getElementById('statRate').textContent = rate;
+      document.getElementById('statPerfect').textContent = perfectCount;
+      document.getElementById('statTotal').textContent = totalDone;
+      document.getElementById('statStreak').textContent = calculateBestStreak();
+    }
+
+    // --- 2027 專案進度參考 ---
+    function renderRoadmap() {
+      const stagesEl = document.getElementById('stagesList');
+      const statusMeta = {
+        todo: { label: '待辦', cls: 'bg-gray-100 text-gray-500' },
+        doing: { label: '進行中', cls: 'bg-brand-pinkLight text-brand-pink' },
+        done: { label: '已完成', cls: 'bg-[#E6F7F5] text-brand-mint' },
+      };
+
+      const editSvg = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>`;
+      const trashSvg = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>`;
+
+      stagesEl.innerHTML = appData.stages.map((s, idx) => {
+        const meta = statusMeta[s.status] || statusMeta.todo;
+        return `
+          <div class="group p-3 rounded-2xl border border-gray-100 hover:border-brand-pink/30 bg-gray-50/40 flex items-center justify-between gap-2 transition">
+            <button data-toggle-stage="${s.id}" class="min-w-0 flex-1 text-left">
+              <div class="text-xs font-bold text-[#2B2D3C] ${s.status === 'done' ? 'line-through opacity-60' : ''}">${idx + 1}. ${s.title}</div>
+              <div class="text-[11px] text-gray-400 truncate mt-0.5">${s.note || ''}</div>
+            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-toggle-stage="${s.id}" class="text-[10px] font-bold px-2.5 py-1 rounded-full ${meta.cls} active:scale-95 transition">${meta.label}</button>
+              <button data-edit-stage="${s.id}" title="編輯" class="w-7 h-7 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-200/70 flex items-center justify-center transition">${editSvg}</button>
+              <button data-del-stage="${s.id}" title="刪除" class="w-7 h-7 rounded-full text-gray-400 hover:text-brand-red hover:bg-brand-pinkLight flex items-center justify-center transition">${trashSvg}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      stagesEl.querySelectorAll('[data-toggle-stage]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = appData.stages.find(s => s.id === btn.dataset.toggleStage);
+          if (!item) return;
+          item.status = item.status === 'todo' ? 'doing' : item.status === 'doing' ? 'done' : 'todo';
+          saveData();
+          renderRoadmap();
+        });
+      });
+
+      stagesEl.querySelectorAll('[data-edit-stage]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = appData.stages.find(s => s.id === btn.dataset.editStage);
+          if (!item) return;
+          openRoadmapModal('stage', item);
+        });
+      });
+
+      stagesEl.querySelectorAll('[data-del-stage]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = appData.stages.find(s => s.id === btn.dataset.delStage);
+          if (!item) return;
+          showConfirm(`確定要刪除階段目標「${item.title}」嗎？`, () => {
+            appData.stages = appData.stages.filter(s => s.id !== item.id);
+            saveData();
+            renderRoadmap();
+            showToast('已刪除階段目標');
+          });
+        });
+      });
+
+      const coursesEl = document.getElementById('coursesList');
+      coursesEl.innerHTML = appData.courses.map((c, idx) => `
+        <div class="group w-full p-3 rounded-2xl border border-gray-100 hover:border-brand-sky/40 bg-gray-50/40 flex items-center gap-2 transition">
+          <button data-toggle-course="${c.id}" class="flex items-center gap-3 min-w-0 flex-1 text-left">
+            <span class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition ${c.done ? 'bg-brand-sky text-white' : 'border-2 border-gray-300 bg-white'}">
+              ${c.done ? '✓' : ''}
+            </span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-[#2B2D3C] ${c.done ? 'line-through opacity-60' : ''}">${idx + 1}. ${c.title}</div>
+              <div class="text-[11px] text-gray-400 truncate">${c.note || ''}</div>
+            </div>
+          </button>
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-edit-course="${c.id}" title="編輯" class="w-7 h-7 rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-200/70 flex items-center justify-center transition">${editSvg}</button>
+            <button data-del-course="${c.id}" title="刪除" class="w-7 h-7 rounded-full text-gray-400 hover:text-brand-red hover:bg-brand-pinkLight flex items-center justify-center transition">${trashSvg}</button>
+          </div>
+        </div>
+      `).join('');
+
+      coursesEl.querySelectorAll('[data-toggle-course]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = appData.courses.find(c => c.id === btn.dataset.toggleCourse);
+          if (!item) return;
+          item.done = !item.done;
+          saveData();
+          renderRoadmap();
+        });
+      });
+
+      coursesEl.querySelectorAll('[data-edit-course]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = appData.courses.find(c => c.id === btn.dataset.editCourse);
+          if (!item) return;
+          openRoadmapModal('course', item);
+        });
+      });
+
+      coursesEl.querySelectorAll('[data-del-course]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = appData.courses.find(c => c.id === btn.dataset.delCourse);
+          if (!item) return;
+          showConfirm(`確定要刪除課程「${item.title}」嗎？`, () => {
+            appData.courses = appData.courses.filter(c => c.id !== item.id);
+            saveData();
+            renderRoadmap();
+            showToast('已刪除課程');
+          });
+        });
+      });
+    }
+
+    // 開啟新增 / 編輯 階段性目標或課程的 Modal
+    function openRoadmapModal(type, item = null) {
+      document.getElementById('roadmapType').value = type;
+      document.getElementById('roadmapEditId').value = item ? item.id : '';
+      document.getElementById('roadmapTitleInput').value = item ? item.title : '';
+      document.getElementById('roadmapNoteInput').value = item ? (item.note || '') : '';
+
+      const statusWrap = document.getElementById('roadmapStatusWrap');
+      const modalTitle = document.getElementById('roadmapModalTitle');
+
+      if (type === 'stage') {
+        modalTitle.textContent = item ? '編輯階段性目標' : '新增階段性目標';
+        statusWrap.classList.remove('hidden');
+        document.getElementById('roadmapStatusInput').value = item ? item.status : 'todo';
+      } else {
+        modalTitle.textContent = item ? '編輯線上課程' : '新增線上課程';
+        statusWrap.classList.add('hidden');
+      }
+
+      document.getElementById('roadmapModal').classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 6. Modal 互動邏輯（單日補打卡、管理習慣、匯出/匯入）
+    // =========================================================================
+    function openDayModal(dateKey) {
+      document.getElementById('dayModalTitle').textContent = dateKey;
+      const list = document.getElementById('dayModalList');
+
+      const renderList = () => {
+        list.innerHTML = appData.habits.map(h => {
+          const s = getRecordStatus(dateKey, h.id);
+          return `
+            <button data-day-habit="${h.id}" class="w-full p-3 rounded-2xl border border-gray-100 flex items-center justify-between hover:bg-gray-50 transition">
+              <span class="flex items-center gap-2 text-sm font-bold text-[#2B2D3C]">
+                <span>${h.icon}</span> ${h.name}
+              </span>
+              ${s === 1
+                ? `<span class="w-7 h-7 rounded-lg shadow-sm" style="background:${h.color}"></span>`
+                : s === 2
+                  ? `<span class="rest-circle"></span>`
+                  : `<span class="w-7 h-7 rounded-lg border-2 border-dashed border-gray-300"></span>`
+              }
+            </button>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-day-habit]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const hid = btn.dataset.dayHabit;
+            const next = (getRecordStatus(dateKey, hid) + 1) % 3;
+            setRecordStatus(dateKey, hid, next);
+            renderList();
+            renderMonthView();
+            renderStats();
+          });
+        });
+      };
+
+      renderList();
+      document.getElementById('dayModal').classList.remove('hidden');
+    }
+
+    function renderManageHabitList() {
+      const listEl = document.getElementById('manageHabitList');
+      listEl.innerHTML = appData.habits.map(h => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border border-gray-100 bg-white">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-xl flex items-center justify-center text-white text-sm shrink-0" style="background-color:${h.color}">${h.icon}</span>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-[#2B2D3C] truncate">${h.name}</div>
+              <div class="text-[11px] text-gray-400">目標：每週 ${h.target} 次 · ${h.category === 'daily' ? '每日基本' : '每週彈性'}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-edit-habit="${h.id}" class="px-2.5 py-1 rounded-full text-xs font-medium text-gray-500 hover:bg-gray-100">編輯</button>
+            <button data-del-habit="${h.id}" class="px-2.5 py-1 rounded-full text-xs font-medium text-brand-red hover:bg-brand-pinkLight">刪除</button>
+          </div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-edit-habit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const h = appData.habits.find(x => x.id === btn.dataset.editHabit);
+          if (!h) return;
+          document.getElementById('habitFormTitle').textContent = '✎ 編輯習慣';
+          document.getElementById('habitEditId').value = h.id;
+          document.getElementById('habitName').value = h.name;
+          document.getElementById('habitCategory').value = h.category;
+          document.getElementById('habitDesc').value = h.desc || '';
+          document.getElementById('habitTarget').value = h.target;
+          document.getElementById('habitIcon').value = h.icon || '✨';
+          document.getElementById('habitColor').value = h.color;
+          document.getElementById('btnCancelEdit').classList.remove('hidden');
+        });
+      });
+
+      listEl.querySelectorAll('[data-del-habit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const h = appData.habits.find(x => x.id === btn.dataset.delHabit);
+          if (!h) return;
+          showConfirm(`確定要刪除「${h.name}」嗎？`, () => {
+            appData.habits = appData.habits.filter(x => x.id !== h.id);
+            saveData();
+            renderManageHabitList();
+            renderAll();
+            showToast('已刪除習慣');
+          });
+        });
+      });
+    }
+
+    function resetHabitForm() {
+      document.getElementById('habitFormTitle').textContent = '＋ 新增習慣';
+      document.getElementById('habitEditId').value = '';
+      document.getElementById('habitForm').reset();
+      document.getElementById('habitColor').value = '#2EC4B6';
+      document.getElementById('habitIcon').value = '✨';
+      document.getElementById('habitTarget').value = 7;
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 7. 事件綁定
+    // =========================================================================
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentView = btn.dataset.view;
+        renderAll();
+      });
+    });
+
+    document.getElementById('btnPrev').addEventListener('click', () => {
+      if (currentView === 'week') anchorDate.setDate(anchorDate.getDate() - 7);
+      else if (currentView === 'month') anchorDate.setMonth(anchorDate.getMonth() - 1);
+      else anchorDate.setFullYear(anchorDate.getFullYear() - 1);
+      renderAll();
+    });
+
+    document.getElementById('btnNext').addEventListener('click', () => {
+      if (currentView === 'week') anchorDate.setDate(anchorDate.getDate() + 7);
+      else if (currentView === 'month') anchorDate.setMonth(anchorDate.getMonth() + 1);
+      else anchorDate.setFullYear(anchorDate.getFullYear() + 1);
+      renderAll();
+    });
+
+    document.getElementById('btnToday').addEventListener('click', () => {
+      anchorDate = new Date();
+      renderAll();
+      showToast('已回到今天');
+    });
+
+    document.getElementById('hiddenDatePicker').addEventListener('change', (e) => {
+      if (e.target.value) {
+        anchorDate = new Date(e.target.value + 'T00:00:00');
+        renderAll();
+      }
+    });
+
+    // 關閉 Modal 通用邏輯
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.close).classList.add('hidden');
+      });
+    });
+
+    // 管理習慣彈窗
+    document.getElementById('btnManageHabits').addEventListener('click', () => {
+      resetHabitForm();
+      renderManageHabitList();
+      document.getElementById('manageModal').classList.remove('hidden');
+    });
+
+    document.getElementById('btnCancelEdit').addEventListener('click', resetHabitForm);
+
+    document.getElementById('habitForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('habitEditId').value;
+      const name = document.getElementById('habitName').value.trim();
+      const category = document.getElementById('habitCategory').value;
+      const desc = document.getElementById('habitDesc').value.trim();
+      const target = Math.max(1, Math.min(7, Number(document.getElementById('habitTarget').value) || 1));
+      const icon = document.getElementById('habitIcon').value.trim() || '✨';
+      const color = document.getElementById('habitColor').value;
+
+      if (!name) return;
+
+      if (editId) {
+        const h = appData.habits.find(x => x.id === editId);
+        if (h) Object.assign(h, { name, category, desc, target, icon, color });
+        showToast('已更新習慣');
+      } else {
+        appData.habits.push({
+          id: 'h_' + Date.now(),
+          name, category, desc, target, icon, color
+        });
+        showToast('已新增習慣');
+      }
+      saveData();
+      resetHabitForm();
+      renderManageHabitList();
+      renderAll();
+    });
+
+    // 備份彈窗
+    document.getElementById('btnBackup').addEventListener('click', () => {
+      document.getElementById('backupModal').classList.remove('hidden');
+    });
+
+    // 匯出 JSON
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const exportObj = {
+        exportedAt: new Date().toISOString(),
+        app: 'Habit Tracker 2027',
+        data: appData
+      };
+      const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `habit-tracker-backup-${formatDateKey(new Date())}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載備份檔案');
+    });
+
+    // 匯入 JSON
+    document.getElementById('importFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const imported = parsed.data ? parsed.data : parsed;
+          if (!Array.isArray(imported.habits) || typeof imported.records !== 'object') {
+            throw new Error('格式不符合');
+          }
+          appData = {
+            habits: imported.habits,
+            records: imported.records,
+            stages: Array.isArray(imported.stages) ? imported.stages : getDefaultData().stages,
+            courses: Array.isArray(imported.courses) ? imported.courses : getDefaultData().courses,
+          };
+          saveData();
+          renderAll();
+          document.getElementById('backupModal').classList.add('hidden');
+          showToast('匯入還原成功！');
+        } catch (err) {
+          showToast('匯入失敗：檔案格式不正確');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    // 恢復預設
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      showConfirm('確定要恢復預設資料嗎？所有目前的打卡紀錄將被清空。', () => {
+        appData = getDefaultData();
+        saveData();
+        renderAll();
+        document.getElementById('backupModal').classList.add('hidden');
+        showToast('已恢復預設資料');
+      });
+    });
+
+    // 折疊 2027 專案進度參考
+    document.getElementById('toggleRoadmapBtn').addEventListener('click', () => {
+      const content = document.getElementById('roadmapContent');
+      const chevron = document.getElementById('roadmapChevron');
+      content.classList.toggle('hidden');
+      chevron.classList.toggle('rotate-180');
+    });
+
+    // 新增階段性目標 / 線上課程按鈕
+    document.getElementById('btnAddStage').addEventListener('click', () => openRoadmapModal('stage'));
+    document.getElementById('btnAddCourse').addEventListener('click', () => openRoadmapModal('course'));
+
+    // 儲存階段性目標 / 線上課程表單
+    document.getElementById('roadmapForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('roadmapType').value;
+      const editId = document.getElementById('roadmapEditId').value;
+      const title = document.getElementById('roadmapTitleInput').value.trim();
+      const note = document.getElementById('roadmapNoteInput').value.trim();
+      const status = document.getElementById('roadmapStatusInput').value;
+
+      if (!title) return;
+
+      if (type === 'stage') {
+        if (editId) {
+          const item = appData.stages.find(s => s.id === editId);
+          if (item) Object.assign(item, { title, note, status });
+          showToast('已更新階段目標');
+        } else {
+          appData.stages.push({ id: 's_' + Date.now(), title, note, status });
+          showToast('已新增階段目標');
+        }
+      } else {
+        if (editId) {
+          const item = appData.courses.find(c => c.id === editId);
+          if (item) Object.assign(item, { title, note });
+          showToast('已更新線上課程');
+        } else {
+          appData.courses.push({ id: 'c_' + Date.now(), title, note, done: false });
+          showToast('已新增線上課程');
+        }
+      }
+
+      saveData();
+      renderRoadmap();
+      document.getElementById('roadmapModal').classList.add('hidden');
+    });
+
+    // 初始化渲染
+    renderAll();
+  </script>
+</body>
+</html>
